@@ -1,0 +1,657 @@
+/* ============================================================
+   TaleX – Individual User Profile & Exchange Request Styles
+   ============================================================ */
+
+.profile-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  transition: background-color var(--t-base), color var(--t-base);
+}
+
+.profile-main {
+  flex: 1;
+  max-width: var(--container);
+  width: 100%;
+  margin: 0 auto;
+  padding: var(--sp-8) var(--sp-6) var(--sp-20);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+}
+
+.profile-top-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  flex-wrap: wrap;
+}
+
+.profile-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--text-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--text-secondary);
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-md);
+  transition: color var(--t-fast), background var(--t-fast);
+}
+
+.profile-back-btn:hover {
+  color: var(--purple);
+  background: var(--purple-light);
+}
+
+/* ── Profile Hero Card ─────────────────────────────────── */
+.profile-hero-card {
+  background: var(--bg-card);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-xl);
+  padding: var(--sp-8);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--sp-8);
+  background-image: radial-gradient(circle at 96% 10%, var(--purple-light) 0%, transparent 45%);
+  transition: background var(--t-base), border-color var(--t-base);
+}
+
+.profile-identity {
+  display: flex;
+  gap: var(--sp-6);
+  align-items: flex-start;
+  flex: 1;
+  min-width: 0;
+}
+
+.profile-avatar-lg {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  font-weight: var(--fw-extrabold);
+  flex-shrink: 0;
+  box-shadow: 0 6px 20px rgba(139, 92, 246, 0.3);
+}
+
+.profile-info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.profile-name-line {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+}
+
+.profile-name {
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  font-weight: var(--fw-extrabold);
+  color: var(--text-primary);
+  letter-spacing: -0.5px;
+}
+
+.profile-verified-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px var(--sp-3);
+  border-radius: var(--r-full);
+  background: var(--blue-light);
+  color: var(--blue-dark);
+  border: 1px solid var(--blue-mid);
+  font-size: var(--text-xs);
+  font-weight: var(--fw-bold);
+}
+
+.profile-handle-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.profile-username {
+  font-weight: var(--fw-semibold);
+  color: var(--purple);
+}
+
+.profile-rating-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.profile-reviews-count {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.profile-bio {
+  font-size: var(--text-base);
+  color: var(--text-secondary);
+  line-height: 1.65;
+  max-width: 640px;
+  margin-top: var(--sp-1);
+}
+
+.profile-cta-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--sp-3);
+  flex-shrink: 0;
+}
+
+.profile-request-btn {
+  padding: var(--sp-4) var(--sp-6);
+  background: linear-gradient(135deg, var(--purple), var(--blue));
+  color: white;
+  font-size: var(--text-base);
+  font-weight: var(--fw-semibold);
+  border-radius: var(--r-full);
+  white-space: nowrap;
+  box-shadow: 0 4px 16px rgba(139, 92, 246, 0.35);
+  transition: opacity var(--t-fast), transform var(--t-fast), box-shadow var(--t-fast);
+}
+
+.profile-request-btn:hover {
+  opacity: 0.92;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 22px rgba(139, 92, 246, 0.45);
+}
+
+.profile-paid-btn {
+  padding: var(--sp-3) var(--sp-5);
+  background: var(--orange-light);
+  color: var(--orange-dark);
+  border: 1.5px solid var(--orange-mid);
+  font-size: var(--text-sm);
+  font-weight: var(--fw-semibold);
+  border-radius: var(--r-full);
+  white-space: nowrap;
+  transition: background var(--t-fast), transform var(--t-fast);
+}
+
+.profile-paid-btn:hover {
+  transform: translateY(-1px);
+}
+
+.pending-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-4);
+  border-radius: var(--r-full);
+  background: var(--yellow-light);
+  color: var(--yellow-dark);
+  border: 1.5px solid var(--yellow-mid);
+  font-size: var(--text-sm);
+  font-weight: var(--fw-bold);
+}
+
+/* ── Confirmation & Pending Banner ─────────────────────── */
+.request-confirmation-card {
+  background: var(--green-light);
+  border: 1.5px solid var(--green-mid);
+  border-radius: var(--r-xl);
+  padding: var(--sp-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.confirmation-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  flex-wrap: wrap;
+}
+
+.confirmation-title {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: var(--fw-extrabold);
+  color: var(--green-dark);
+}
+
+.confirmation-details {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--sp-4);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: var(--sp-4);
+}
+
+.conf-item-label {
+  font-size: var(--text-xs);
+  font-weight: var(--fw-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-muted);
+}
+
+.conf-item-value {
+  font-size: var(--text-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--text-primary);
+  margin-top: 2px;
+}
+
+.confirmation-msg {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  font-style: italic;
+}
+
+.cancel-request-btn {
+  align-self: flex-start;
+  padding: var(--sp-2) var(--sp-4);
+  border-radius: var(--r-full);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--coral);
+  font-size: var(--text-xs);
+  font-weight: var(--fw-semibold);
+}
+
+.cancel-request-btn:hover {
+  background: var(--coral-light);
+  border-color: var(--coral-mid);
+}
+
+/* ── Exchange Request Form Panel ───────────────────────── */
+.exchange-form-card {
+  background: var(--bg-card);
+  border: 2px solid var(--purple-mid);
+  border-radius: var(--r-xl);
+  padding: var(--sp-6);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+}
+
+.exchange-form-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.exchange-form-title {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: var(--fw-bold);
+  color: var(--text-primary);
+}
+
+.form-close-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  font-weight: var(--fw-bold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.form-close-btn:hover {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+}
+
+.mode-toggle-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-3);
+}
+
+.mode-option-btn {
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-lg);
+  border: 1.5px solid var(--border);
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  font-weight: var(--fw-semibold);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: all var(--t-fast);
+}
+
+.mode-option-btn.active-exchange {
+  background: var(--purple-light);
+  border-color: var(--purple);
+  color: var(--purple);
+}
+
+.mode-option-btn.active-paid {
+  background: var(--orange-light);
+  border-color: var(--orange);
+  color: var(--orange-dark);
+}
+
+.mode-option-sub {
+  font-size: var(--text-xs);
+  font-weight: var(--fw-normal);
+  color: var(--text-muted);
+}
+
+.exchange-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-4);
+}
+
+.exchange-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.exchange-field-full {
+  grid-column: 1 / -1;
+}
+
+.exchange-label {
+  font-size: var(--text-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--text-primary);
+}
+
+.exchange-select,
+.exchange-input,
+.exchange-textarea {
+  width: 100%;
+  padding: var(--sp-3) var(--sp-4);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+  background: var(--bg-secondary);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-md);
+  transition: border-color var(--t-fast), box-shadow var(--t-fast);
+}
+
+.exchange-select:focus,
+.exchange-input:focus,
+.exchange-textarea:focus {
+  border-color: var(--purple);
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.14);
+}
+
+.exchange-textarea {
+  min-height: 92px;
+  resize: vertical;
+}
+
+.exchange-error {
+  font-size: var(--text-xs);
+  font-weight: var(--fw-medium);
+  color: var(--coral);
+}
+
+.exchange-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sp-3);
+}
+
+.exchange-cancel-btn {
+  padding: var(--sp-3) var(--sp-5);
+  border-radius: var(--r-full);
+  border: 1.5px solid var(--border);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  font-weight: var(--fw-semibold);
+}
+
+.exchange-submit-btn {
+  padding: var(--sp-3) var(--sp-6);
+  border-radius: var(--r-full);
+  background: linear-gradient(135deg, var(--purple), var(--blue));
+  color: white;
+  font-size: var(--text-sm);
+  font-weight: var(--fw-semibold);
+  box-shadow: 0 4px 14px rgba(139, 92, 246, 0.3);
+}
+
+/* ── Profile Detail Grid ───────────────────────────────── */
+.profile-details-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-6);
+}
+
+.profile-section-card {
+  background: var(--bg-card);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-xl);
+  padding: var(--sp-6);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.profile-section-title {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: var(--fw-bold);
+  color: var(--text-primary);
+}
+
+.profile-pills-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.profile-skill-pill {
+  padding: var(--sp-2) var(--sp-4);
+  border-radius: var(--r-full);
+  font-size: var(--text-sm);
+  font-weight: var(--fw-semibold);
+}
+
+.pill-teach {
+  background: var(--blue-light);
+  color: var(--blue-dark);
+  border: 1px solid var(--blue-mid);
+}
+
+.pill-learn {
+  background: var(--purple-light);
+  color: var(--purple);
+  border: 1px solid var(--purple-mid);
+}
+
+.pill-option {
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+}
+
+.paid-learning-box {
+  background: var(--orange-light);
+  border: 1.5px solid var(--orange-mid);
+  border-radius: var(--r-lg);
+  padding: var(--sp-4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  flex-wrap: wrap;
+}
+
+.paid-rate {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: var(--fw-extrabold);
+  color: var(--orange-dark);
+}
+
+.paid-note {
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.profile-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.profile-safety-row {
+  display: flex;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+
+.profile-safety-btn {
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-md);
+  font-size: var(--text-xs);
+  font-weight: var(--fw-semibold);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  background: var(--bg-secondary);
+  transition: background var(--t-fast), color var(--t-fast);
+}
+
+.profile-safety-btn:hover {
+  background: var(--coral-light);
+  color: var(--coral-dark);
+  border-color: var(--coral-mid);
+}
+
+.profile-reviews-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.profile-review-card {
+  padding: var(--sp-4);
+  border-radius: var(--r-lg);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.profile-review-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+
+.profile-review-author {
+  font-size: var(--text-sm);
+  font-weight: var(--fw-bold);
+  color: var(--text-primary);
+}
+
+.profile-review-skill {
+  font-size: var(--text-xs);
+  color: var(--purple);
+  font-weight: var(--fw-semibold);
+}
+
+.profile-review-comment {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.profile-match-banner {
+  background: var(--purple-light);
+  border: 1.5px solid var(--purple-mid);
+  border-radius: var(--r-lg);
+  padding: var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+}
+
+.profile-safety-tip {
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  background: var(--blue-light);
+  border: 1px solid var(--blue-mid);
+  border-radius: var(--r-md);
+  padding: var(--sp-3) var(--sp-4);
+}
+
+/* ── Responsive ────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .profile-hero-card {
+    flex-direction: column;
+    gap: var(--sp-6);
+  }
+
+  .profile-cta-col {
+    width: 100%;
+    align-items: flex-start;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .profile-details-grid,
+  .confirmation-details,
+  .exchange-form-grid,
+  .mode-toggle-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .profile-main {
+    padding: var(--sp-6) var(--sp-4) var(--sp-16);
+  }
+
+  .profile-hero-card {
+    padding: var(--sp-5);
+  }
+
+  .profile-identity {
+    flex-direction: column;
+  }
+
+  .profile-name {
+    font-size: var(--text-2xl);
+  }
+}

@@ -1,0 +1,53 @@
+/* ============================================================
+   FeaturedSkills section styles
+   ============================================================ */
+
+.featured-section {
+  padding: var(--sp-20) var(--sp-6);
+  background: var(--bg-primary);
+  transition: background var(--t-base);
+}
+
+/* ── Grid ──────────────────────────────────────────────── */
+.teachers-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--sp-5);
+}
+
+/* ── Footer CTA ────────────────────────────────────────── */
+.featured-footer {
+  text-align: center;
+  margin-top: var(--sp-10);
+}
+
+.see-all-btn {
+  display: inline-block;
+  padding: var(--sp-4) var(--sp-8);
+  border: 2px solid var(--purple);
+  color: var(--purple);
+  font-size: var(--text-base);
+  font-weight: var(--fw-semibold);
+  border-radius: var(--r-full);
+  transition: background var(--t-fast), color var(--t-fast), transform var(--t-fast);
+}
+
+.see-all-btn:hover {
+  background: var(--purple);
+  color: white;
+  transform: translateY(-2px);
+}
+
+/* ── Responsive ────────────────────────────────────────── */
+@media (max-width: 1200px) {
+  .teachers-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 768px) {
+  .featured-section { padding: var(--sp-16) var(--sp-5); }
+  .section-title    { font-size: var(--text-2xl); }
+}
+
+@media (max-width: 640px) {
+  .teachers-grid { grid-template-columns: 1fr; }
+}

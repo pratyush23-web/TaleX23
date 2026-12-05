@@ -1,0 +1,289 @@
+/* ============================================================
+   ProfileSetup Page Additional Styles
+   ============================================================ */
+
+.setup-progress {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-5);
+}
+
+.progress-step {
+  height: 6px;
+  width: 48px;
+  border-radius: var(--r-full);
+  background: var(--border);
+}
+
+.progress-step.done {
+  background: var(--green);
+}
+
+.progress-step.active {
+  background: linear-gradient(135deg, var(--purple), var(--blue));
+}
+
+.setup-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-4);
+}
+
+/* ── Skill Tag Picker ──────────────────────────────────── */
+.skill-section {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  transition: background var(--t-base), border-color var(--t-base);
+}
+
+.skill-section.has-error {
+  border-color: var(--coral);
+}
+
+.skill-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+
+.skill-section-title {
+  font-size: var(--text-sm);
+  font-weight: var(--fw-bold);
+  color: var(--text-primary);
+}
+
+.skill-count-badge {
+  font-size: var(--text-xs);
+  font-weight: var(--fw-semibold);
+  padding: 2px var(--sp-3);
+  border-radius: var(--r-full);
+}
+
+.skill-count-teach {
+  background: var(--blue-light);
+  color: var(--blue-dark);
+  border: 1px solid var(--blue-mid);
+}
+
+.skill-count-learn {
+  background: var(--orange-light);
+  color: var(--orange-dark);
+  border: 1px solid var(--orange-mid);
+}
+
+.skill-tags-pool {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.skill-tag-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px var(--sp-3);
+  font-size: var(--text-xs);
+  font-weight: var(--fw-semibold);
+  border-radius: var(--r-full);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  border: 1.5px solid var(--border);
+  transition: all var(--t-fast);
+}
+
+.skill-tag-pill:hover {
+  border-color: var(--purple-mid);
+  color: var(--text-primary);
+}
+
+.skill-tag-pill.selected-teach {
+  background: linear-gradient(135deg, var(--purple), var(--blue));
+  color: white;
+  border-color: transparent;
+  box-shadow: 0 2px 8px rgba(139, 92, 246, 0.3);
+}
+
+.skill-tag-pill.selected-learn {
+  background: linear-gradient(135deg, var(--orange), var(--coral));
+  color: white;
+  border-color: transparent;
+  box-shadow: 0 2px 8px rgba(249, 115, 22, 0.3);
+}
+
+.custom-skill-row {
+  display: flex;
+  gap: var(--sp-2);
+}
+
+.custom-skill-input {
+  flex: 1;
+  padding: var(--sp-2) var(--sp-3);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+  background: var(--bg-card);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-md);
+  transition: border-color var(--t-fast), box-shadow var(--t-fast);
+}
+
+.custom-skill-input::placeholder {
+  color: var(--text-muted);
+}
+
+.custom-skill-input:focus {
+  border-color: var(--purple);
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.12);
+}
+
+.custom-skill-add-btn {
+  padding: var(--sp-2) var(--sp-4);
+  background: var(--bg-card);
+  color: var(--purple);
+  border: 1.5px solid var(--purple-mid);
+  border-radius: var(--r-md);
+  font-size: var(--text-xs);
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
+  transition: background var(--t-fast), color var(--t-fast);
+}
+
+.custom-skill-add-btn:hover {
+  background: var(--purple-light);
+}
+
+/* ── Completion Summary ────────────────────────────────── */
+.setup-complete-card {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-5);
+}
+
+.setup-complete-emoji {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--green-light);
+  border: 2px solid var(--green-mid);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.9rem;
+}
+
+.setup-summary-box {
+  width: 100%;
+  text-align: left;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: var(--sp-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.summary-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.summary-label {
+  font-size: var(--text-xs);
+  font-weight: var(--fw-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--text-muted);
+}
+
+.summary-value {
+  font-size: var(--text-base);
+  font-weight: var(--fw-semibold);
+  color: var(--text-primary);
+}
+
+.setup-complete-actions {
+  display: flex;
+  gap: var(--sp-3);
+  width: 100%;
+}
+
+.setup-secondary-btn {
+  flex: 1;
+  padding: var(--sp-4);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-lg);
+  color: var(--text-secondary);
+  font-weight: var(--fw-semibold);
+  font-size: var(--text-sm);
+  transition: background var(--t-fast), color var(--t-fast);
+}
+
+.setup-secondary-btn:hover {
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+}
+
+.setup-complete-actions .auth-submit-btn {
+  flex: 1;
+  margin-top: 0;
+}
+
+.skill-level-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin-top: var(--sp-1);
+}
+
+.skill-level-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+}
+
+.skill-level-name {
+  font-size: var(--text-xs);
+  font-weight: var(--fw-semibold);
+  color: var(--text-primary);
+}
+
+.skill-level-select {
+  padding: 4px var(--sp-2);
+  font-size: var(--text-xs);
+  color: var(--text-primary);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+}
+
+.availability-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+@media (max-width: 640px) {
+  .setup-row {
+    grid-template-columns: 1fr;
+  }
+
+  .setup-complete-actions {
+    flex-direction: column;
+  }
+}

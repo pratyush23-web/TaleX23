@@ -1,0 +1,15 @@
+/* ============================================================
+   Home page wrapper
+   ============================================================ */
+.home {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  transition: background-color var(--t-base), color var(--t-base);
+}
+
+.home main {
+  flex: 1;
+}

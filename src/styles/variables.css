@@ -1,0 +1,161 @@
+/* ============================================================
+   TaleX – Design System Variables
+   ============================================================ */
+
+:root {
+  /* ── Brand Accent Colors ───────────────────────────────── */
+  --blue:         #3B82F6;
+  --blue-dark:    #2563EB;
+  --blue-light:   #EFF6FF;
+  --blue-mid:     #BFDBFE;
+
+  --purple:       #8B5CF6;
+  --purple-dark:  #7C3AED;
+  --purple-light: #F5F3FF;
+  --purple-mid:   #DDD6FE;
+
+  --orange:       #F97316;
+  --orange-dark:  #EA6C10;
+  --orange-light: #FFF7ED;
+  --orange-mid:   #FED7AA;
+
+  --green:        #22C55E;
+  --green-dark:   #16A34A;
+  --green-light:  #F0FDF4;
+  --green-mid:    #BBF7D0;
+
+  --coral:        #F43F5E;
+  --coral-dark:   #E11D48;
+  --coral-light:  #FFF1F2;
+  --coral-mid:    #FECDD3;
+
+  --yellow:       #EAB308;
+  --yellow-dark:  #CA8A04;
+  --yellow-light: #FEFCE8;
+  --yellow-mid:   #FDE68A;
+
+  --indigo:       #6366F1;
+  --indigo-dark:  #4F46E5;
+  --indigo-light: #EEF2FF;
+  --indigo-mid:   #C7D2FE;
+
+  --teal:         #14B8A6;
+  --teal-dark:    #0D9488;
+  --teal-light:   #F0FDFA;
+  --teal-mid:     #99F6E4;
+
+  /* ── Semantic tokens (Light Mode — default) ────────────── */
+  --bg-primary:   #FFFFFF;
+  --bg-secondary: #F8FAFC;
+  --bg-tertiary:  #F1F5F9;
+  --bg-card:      #FFFFFF;
+  --bg-nav:       rgba(255, 255, 255, 0.92);
+
+  --text-primary:   #1E293B;
+  --text-secondary: #64748B;
+  --text-muted:     #94A3B8;
+  --text-inverse:   #FFFFFF;
+
+  --border:       #E2E8F0;
+  --border-light: #F1F5F9;
+
+  --shadow-xs:        0 1px 2px rgba(0,0,0,0.05);
+  --shadow-sm:        0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md:        0 4px 16px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+  --shadow-lg:        0 10px 40px rgba(0,0,0,0.12), 0 4px 8px rgba(0,0,0,0.06);
+  --shadow-card:      0 2px 12px rgba(0,0,0,0.06);
+  --shadow-card-hover:0 8px 32px rgba(0,0,0,0.12);
+
+  /* ── Typography ────────────────────────────────────────── */
+  --font-sans:    'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'Poppins', var(--font-sans);
+
+  --text-xs:   0.75rem;
+  --text-sm:   0.875rem;
+  --text-base: 1rem;
+  --text-lg:   1.125rem;
+  --text-xl:   1.25rem;
+  --text-2xl:  1.5rem;
+  --text-3xl:  1.875rem;
+  --text-4xl:  2.25rem;
+  --text-5xl:  3rem;
+  --text-6xl:  3.75rem;
+
+  --fw-normal:    400;
+  --fw-medium:    500;
+  --fw-semibold:  600;
+  --fw-bold:      700;
+  --fw-extrabold: 800;
+
+  /* ── Spacing ───────────────────────────────────────────── */
+  --sp-1:  0.25rem;
+  --sp-2:  0.5rem;
+  --sp-3:  0.75rem;
+  --sp-4:  1rem;
+  --sp-5:  1.25rem;
+  --sp-6:  1.5rem;
+  --sp-8:  2rem;
+  --sp-10: 2.5rem;
+  --sp-12: 3rem;
+  --sp-16: 4rem;
+  --sp-20: 5rem;
+  --sp-24: 6rem;
+
+  /* ── Border Radius ─────────────────────────────────────── */
+  --r-sm:   6px;
+  --r-md:   10px;
+  --r-lg:   16px;
+  --r-xl:   24px;
+  --r-2xl:  32px;
+  --r-full: 9999px;
+
+  /* ── Transitions ───────────────────────────────────────── */
+  --t-fast: 150ms ease;
+  --t-base: 250ms ease;
+  --t-slow: 400ms ease;
+
+  /* ── Layout ────────────────────────────────────────────── */
+  --container: 1200px;
+  --nav-h:     72px;
+}
+
+/* ── Dark Mode Overrides ───────────────────────────────── */
+[data-theme="dark"] {
+  --bg-primary:   #0F172A;
+  --bg-secondary: #1E293B;
+  --bg-tertiary:  #263147;
+  --bg-card:      #1E293B;
+  --bg-nav:       rgba(15, 23, 42, 0.92);
+
+  --text-primary:   #F1F5F9;
+  --text-secondary: #94A3B8;
+  --text-muted:     #64748B;
+
+  --border:       #334155;
+  --border-light: #263147;
+
+  --shadow-xs:         0 1px 2px rgba(0,0,0,0.3);
+  --shadow-sm:         0 1px 3px rgba(0,0,0,0.4), 0 1px 2px rgba(0,0,0,0.3);
+  --shadow-md:         0 4px 16px rgba(0,0,0,0.4);
+  --shadow-lg:         0 10px 40px rgba(0,0,0,0.5);
+  --shadow-card:       0 2px 12px rgba(0,0,0,0.3);
+  --shadow-card-hover: 0 8px 32px rgba(0,0,0,0.5);
+
+  /* Muted pastels in dark mode */
+  --blue-light:   rgba(59,  130, 246, 0.12);
+  --blue-mid:     rgba(59,  130, 246, 0.25);
+  --purple-light: rgba(139, 92,  246, 0.12);
+  --purple-mid:   rgba(139, 92,  246, 0.25);
+  --orange-light: rgba(249, 115, 22,  0.12);
+  --orange-mid:   rgba(249, 115, 22,  0.25);
+  --green-light:  rgba(34,  197, 94,  0.12);
+  --green-mid:    rgba(34,  197, 94,  0.25);
+  --coral-light:  rgba(244, 63,  94,  0.12);
+  --coral-mid:    rgba(244, 63,  94,  0.25);
+  --yellow-light: rgba(234, 179, 8,   0.12);
+  --yellow-mid:   rgba(234, 179, 8,   0.25);
+  --indigo-light: rgba(99,  102, 241, 0.12);
+  --indigo-mid:   rgba(99,  102, 241, 0.25);
+  --teal-light:   rgba(20,  184, 166, 0.12);
+  --teal-mid:     rgba(20,  184, 166, 0.25);
+}

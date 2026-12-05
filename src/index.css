@@ -1,0 +1,7 @@
+/* ============================================================
+   TaleX – Main Entry Stylesheet
+   Imports all CSS layers in correct cascade order
+   ============================================================ */
+@import './styles/variables.css';
+@import './styles/reset.css';
+@import './styles/global.css';
