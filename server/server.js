@@ -2,6 +2,7 @@ const http = require('http');
 const config = require('./config/env');
 const { connectDB, disconnectDB } = require('./config/db');
 const { seedStandardSkills } = require('./utils/seedSkills');
+const { repairPairKeys } = require('./utils/repairKeys');
 const { initSocketServer } = require('./sockets/socketHandler');
 const app = require('./app');
 
@@ -12,6 +13,7 @@ async function startServer() {
   try {
     await connectDB();
     await seedStandardSkills();
+    await repairPairKeys();
 
     server.listen(config.port, () => {
       console.log(

@@ -1,4 +1,4 @@
-const { Connection, buildPairKey } = require('../models/Connection');
+const { Connection, buildPairKey, extractId } = require('../models/Connection');
 const { User } = require('../models/User');
 const Conversation = require('../models/Conversation');
 const Message = require('../models/Message');
@@ -17,15 +17,24 @@ function setChatSocketServer(io) {
  * Verify that two users have an accepted connection.
  */
 async function assertAcceptedConnection(userAId, userBId) {
-  const pairKey = buildPairKey(userAId, userBId);
+  const cleanA = extractId(userAId);
+  const cleanB = extractId(userBId);
+  const pairKey = buildPairKey(cleanA, cleanB);
   const [conn, userA, userB] = await Promise.all([
-    Connection.findOne({ pairKey, status: 'accepted' }),
-    User.findById(userAId).select('blockedUsers').lean(),
-    User.findById(userBId).select('blockedUsers').lean(),
+    Connection.findOne({
+      status: 'accepted',
+      $or: [
+        { pairKey },
+        { sender: cleanA, receiver: cleanB },
+        { sender: cleanB, receiver: cleanA },
+      ],
+    }),
+    User.findById(cleanA).select('blockedUsers').lean(),
+    User.findById(cleanB).select('blockedUsers').lean(),
   ]);
   const blocked =
-    (userA?.blockedUsers || []).some((b) => String(b) === String(userBId)) ||
-    (userB?.blockedUsers || []).some((b) => String(b) === String(userAId));
+    (userA?.blockedUsers || []).some((b) => String(b) === cleanB) ||
+    (userB?.blockedUsers || []).some((b) => String(b) === cleanA);
   if (blocked) {
     throw new ApiError(403, 'Messaging is unavailable because a user has been blocked');
   }
@@ -34,6 +43,9 @@ async function assertAcceptedConnection(userAId, userBId) {
       403,
       'Chat is only allowed between users with an accepted connection'
     );
+  }
+  if (conn.pairKey !== pairKey) {
+    await Connection.updateOne({ _id: conn._id }, { $set: { pairKey } }).catch(() => {});
   }
   return conn;
 }

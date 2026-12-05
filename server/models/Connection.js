@@ -3,8 +3,16 @@ const mongoose = require('mongoose');
 const CONNECTION_STATUSES = ['pending', 'accepted', 'rejected'];
 const REQUEST_TYPES = ['Skill Exchange', 'Paid Learning'];
 
+function extractId(value) {
+  if (!value) return '';
+  if (typeof value === 'object' && value._id) {
+    return String(value._id);
+  }
+  return String(value);
+}
+
 function buildPairKey(userA, userB) {
-  return [String(userA), String(userB)].sort().join(':');
+  return [extractId(userA), extractId(userB)].sort().join(':');
 }
 
 const ConnectionSchema = new mongoose.Schema(
@@ -75,10 +83,12 @@ const ConnectionSchema = new mongoose.Schema(
 
 ConnectionSchema.pre('validate', function validateConnection(next) {
   if (this.sender && this.receiver) {
-    if (String(this.sender) === String(this.receiver)) {
+    const senderId = extractId(this.sender);
+    const receiverId = extractId(this.receiver);
+    if (senderId === receiverId) {
       this.invalidate('receiver', 'You cannot send a connection request to yourself');
     }
-    this.pairKey = buildPairKey(this.sender, this.receiver);
+    this.pairKey = buildPairKey(senderId, receiverId);
   }
   next();
 });
@@ -100,4 +110,5 @@ module.exports = {
   Connection,
   CONNECTION_STATUSES,
   buildPairKey,
+  extractId,
 };

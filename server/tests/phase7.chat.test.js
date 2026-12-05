@@ -191,3 +191,79 @@ test('Socket.IO auth, accepted-connection enforcement, real-time messaging, pers
     eveSocket.disconnect();
   }
 });
+
+test('Accepting a connection request via API preserves pairKey and allows immediate REST & Socket.IO chat', async () => {
+  const { buildPairKey } = require('../models/Connection');
+  const { repairPairKeys } = require('../utils/repairKeys');
+
+  const dana = await registerUser('Dana', 'dana_p7@talex.dev', 'dana_p7');
+  const frank = await registerUser('Frank', 'frank_p7@talex.dev', 'frank_p7');
+
+  // 1. Dana sends connection request to Frank
+  const reqRes = await fetch(`${baseUrl}/api/connections/request`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${dana.token}`,
+    },
+    body: JSON.stringify({
+      receiverId: frank.user._id,
+      skillToLearn: 'Public Speaking',
+      skillToTeach: 'Cooking & Baking',
+    }),
+  });
+  const reqBody = await reqRes.json();
+  assert.equal(reqRes.status, 201);
+  const connectionId = reqBody.data.connection._id || reqBody.data.connection.id;
+
+  // 2. Frank accepts the request (this previously corrupted Connection.pairKey via populated save())
+  const acceptRes = await fetch(`${baseUrl}/api/connections/${connectionId}/accept`, {
+    method: 'PATCH',
+    headers: { Authorization: `Bearer ${frank.token}` },
+  });
+  assert.equal(acceptRes.status, 200);
+
+  const expectedKey = buildPairKey(dana.user._id, frank.user._id);
+  const savedConn = await Connection.findById(connectionId);
+  assert.equal(savedConn.pairKey, expectedKey);
+
+  // 3. Dana opens conversation and sends message via REST
+  const convRes = await fetch(`${baseUrl}/api/messages/conversations`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${dana.token}`,
+    },
+    body: JSON.stringify({ partnerId: frank.user._id }),
+  });
+  assert.equal(convRes.status, 200);
+  const convId = (await convRes.json()).data.conversation.id;
+
+  const msgRes = await fetch(`${baseUrl}/api/messages/${convId}`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${dana.token}`,
+    },
+    body: JSON.stringify({ message: 'Hey Frank, chat works!' }),
+  });
+  assert.equal(msgRes.status, 201);
+
+  const savedConv = await Conversation.findById(convId);
+  assert.equal(savedConv.participantKey, expectedKey);
+
+  // 4. Simulate legacy corrupted pairKey in DB and verify chat + repairPairKeys both succeed
+  await Connection.updateOne({ _id: connectionId }, { $set: { pairKey: '{corrupted}' } });
+  const listMsgRes = await fetch(`${baseUrl}/api/messages/${convId}`, {
+    headers: { Authorization: `Bearer ${frank.token}` },
+  });
+  assert.equal(listMsgRes.status, 200);
+
+  const repairedAfterCorrupt = await Connection.findById(connectionId);
+  assert.equal(repairedAfterCorrupt.pairKey, expectedKey);
+
+  await Connection.updateOne({ _id: connectionId }, { $set: { pairKey: '{corrupted2}' } });
+  const repairResult = await repairPairKeys();
+  assert.equal(repairResult.repairedConnections, 1);
+  assert.equal((await Connection.findById(connectionId)).pairKey, expectedKey);
+});

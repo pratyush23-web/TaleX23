@@ -1,5 +1,5 @@
 const mongoose = require('mongoose');
-const { buildPairKey } = require('./Connection');
+const { buildPairKey, extractId } = require('./Connection');
 
 const ConversationSchema = new mongoose.Schema(
   {
@@ -7,7 +7,11 @@ const ConversationSchema = new mongoose.Schema(
       type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
       validate: {
         validator(arr) {
-          return Array.isArray(arr) && arr.length === 2 && String(arr[0]) !== String(arr[1]);
+          return (
+            Array.isArray(arr) &&
+            arr.length === 2 &&
+            extractId(arr[0]) !== extractId(arr[1])
+          );
         },
         message: 'A conversation must have exactly two distinct participants',
       },
