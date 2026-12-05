@@ -55,7 +55,7 @@ function initSocketServer(httpServer) {
     }
   });
 
-  io.on('connection', async (socket) => {
+  io.on('connection', (socket) => {
     const userId = String(socket.user._id);
     socket.join(`user:${userId}`);
 
@@ -66,13 +66,7 @@ function initSocketServer(httpServer) {
     const wasOffline = userSockets.size === 0;
     userSockets.add(socket.id);
 
-    if (wasOffline) {
-      await User.findByIdAndUpdate(userId, { isOnline: true, lastSeenAt: new Date() });
-      io.emit('user:status', { userId, isOnline: true });
-    }
-
-    socket.emit('users:online', { userIds: getOnlineUserIds() });
-
+    // Register all event handlers synchronously before any async DB calls
     // Join an authorized private conversation room
     socket.on('conversation:join', async ({ conversationId }, callback) => {
       try {
@@ -166,6 +160,16 @@ function initSocketServer(httpServer) {
         }
       }
     });
+
+    socket.emit('users:online', { userIds: getOnlineUserIds() });
+
+    if (wasOffline) {
+      User.findByIdAndUpdate(userId, { isOnline: true, lastSeenAt: new Date() })
+        .then(() => {
+          io.emit('user:status', { userId, isOnline: true });
+        })
+        .catch(() => {});
+    }
   });
 
   return io;

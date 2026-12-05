@@ -238,6 +238,21 @@
   padding: 0 var(--sp-2);
 }
 
+.chat-error-banner {
+  padding: var(--sp-2) var(--sp-4);
+  background: var(--coral-light);
+  color: var(--coral-dark);
+  border-bottom: 1px solid var(--coral-mid);
+  font-size: var(--text-xs);
+  font-weight: var(--fw-semibold);
+}
+
+.chat-status-pill {
+  font-size: 11px;
+  font-weight: var(--fw-semibold);
+  color: var(--text-secondary);
+}
+
 .sidebar-no-results {
   padding: var(--sp-8) var(--sp-4);
   text-align: center;

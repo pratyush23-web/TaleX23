@@ -44,7 +44,7 @@ function formatMsgTime(ts) {
 function Messages() {
   const { searchParams, navigate } = useNavigation()
   const { user, token } = useAuth()
-  const { socket, onlineUserIds } = useSocket()
+  const { socket, connected, onlineUserIds } = useSocket()
 
   const partnerParam = searchParams.get('partner') || ''
   const currentUserId = String(user?.id || user?._id || '')
@@ -55,6 +55,7 @@ function Messages() {
   const [searchQuery, setSearchQuery] = useState('')
   const [draft, setDraft] = useState('')
   const [loading, setLoading] = useState(true)
+  const [sending, setSending] = useState(false)
   const [typingConvId, setTypingConvId] = useState(null)
   const [chatError, setChatError] = useState('')
   const messagesEndRef = useRef(null)
@@ -73,7 +74,6 @@ function Messages() {
       let list = convRes?.data?.conversations || []
       const accepted = connRes?.data?.connections || []
 
-      // Ensure every accepted connection has an accessible conversation entry
       const existingPartnerIds = new Set(
         list.map((c) => String(c.partner?.id || c.partner?._id || ''))
       )
@@ -104,6 +104,8 @@ function Messages() {
         if (targetThread) {
           setSelectedId(targetThread.id)
         }
+      } else if (list.length > 0 && window.innerWidth > 900) {
+        setSelectedId((prev) => prev || list[0].id)
       }
     } catch (err) {
       setChatError(err?.message || 'Unable to load conversations.')
@@ -145,12 +147,12 @@ function Messages() {
     [socket, token]
   )
 
-  // Load message history and join room whenever selectedId changes
+  // Load message history and join room whenever selectedId or socket changes
   useEffect(() => {
     if (!selectedId || !token) return
     let cancelled = false
 
-    ;(async () => {
+    const loadMessages = async () => {
       try {
         const res = await fetchConversationMessages(selectedId, {}, token)
         if (cancelled) return
@@ -164,19 +166,39 @@ function Messages() {
           setChatError(err?.message || 'Unable to load conversation messages.')
         }
       }
-    })()
-
-    if (socket && socket.connected) {
-      socket.emit('conversation:join', { conversationId: selectedId })
     }
+
+    loadMessages()
+
+    const joinRoom = () => {
+      if (socket && socket.connected) {
+        socket.emit('conversation:join', { conversationId: selectedId })
+      }
+    }
+
+    joinRoom()
+    if (socket) {
+      socket.on('connect', joinRoom)
+    }
+
+    // Fallback polling when Socket.IO is temporarily disconnected
+    const pollInterval = !connected
+      ? setInterval(() => {
+          loadMessages()
+        }, 4000)
+      : null
 
     return () => {
       cancelled = true
-      if (socket && socket.connected) {
-        socket.emit('conversation:leave', { conversationId: selectedId })
+      if (pollInterval) clearInterval(pollInterval)
+      if (socket) {
+        socket.off('connect', joinRoom)
+        if (socket.connected) {
+          socket.emit('conversation:leave', { conversationId: selectedId })
+        }
       }
     }
-  }, [selectedId, token, socket, markRead])
+  }, [selectedId, token, socket, connected, markRead])
 
   // Real-time Socket.IO message, read-receipt, and typing listeners
   useEffect(() => {
@@ -236,8 +258,8 @@ function Messages() {
     }
 
     const onTypingStop = ({ conversationId, userId }) => {
-      if (userId !== currentUserId && typingConvId === conversationId) {
-        setTypingConvId(null)
+      if (userId !== currentUserId) {
+        setTypingConvId((prev) => (prev === conversationId ? null : prev))
       }
     }
 
@@ -252,7 +274,7 @@ function Messages() {
       socket.off('typing:start', onTypingStart)
       socket.off('typing:stop', onTypingStop)
     }
-  }, [socket, currentUserId, selectedId, typingConvId, markRead])
+  }, [socket, currentUserId, selectedId, markRead])
 
   // Auto-scroll to latest message
   useEffect(() => {
@@ -284,58 +306,89 @@ function Messages() {
     }
   }
 
+  const appendSavedMessage = (convId, msg) => {
+    if (!msg) return
+    setMessagesByConv((prev) => {
+      const existing = prev[convId] || []
+      if (existing.some((m) => m.id === msg.id)) return prev
+      return { ...prev, [convId]: [...existing, msg] }
+    })
+    setThreads((prev) =>
+      prev.map((t) =>
+        t.id === convId
+          ? {
+              ...t,
+              lastMessage: {
+                text: msg.message,
+                sender: msg.sender,
+                timestamp: msg.timestamp,
+              },
+            }
+          : t
+      )
+    )
+  }
+
+  const sendViaRestFallback = async (convId, text) => {
+    const res = await sendMessageRest(convId, text, token)
+    appendSavedMessage(convId, res?.data?.message)
+  }
+
   const handleSendMessage = async (e) => {
     e.preventDefault()
     const trimmed = draft.trim()
-    if (!trimmed || !selectedId) return
+    if (!trimmed || !selectedId || sending) return
 
     setDraft('')
     setChatError('')
+    setSending(true)
 
     if (socket && socket.connected) {
       socket.emit('typing:stop', { conversationId: selectedId })
+      let settled = false
+      const timeoutId = setTimeout(async () => {
+        if (settled) return
+        settled = true
+        try {
+          await sendViaRestFallback(selectedId, trimmed)
+        } catch (err) {
+          setChatError(err?.message || 'Could not send message.')
+          setDraft(trimmed)
+        } finally {
+          setSending(false)
+        }
+      }, 4000)
+
       socket.emit(
         'message:send',
         { conversationId: selectedId, message: trimmed },
-        (ack) => {
-          if (!ack?.success) {
-            setChatError(ack?.message || 'Could not send message.')
-          } else if (ack?.data?.message) {
-            const msg = ack.data.message
-            setMessagesByConv((prev) => {
-              const existing = prev[selectedId] || []
-              if (existing.some((m) => m.id === msg.id)) return prev
-              return { ...prev, [selectedId]: [...existing, msg] }
-            })
-            setThreads((prev) =>
-              prev.map((t) =>
-                t.id === selectedId
-                  ? {
-                      ...t,
-                      lastMessage: {
-                        text: msg.message,
-                        sender: msg.sender,
-                        timestamp: msg.timestamp,
-                      },
-                    }
-                  : t
-              )
-            )
+        async (ack) => {
+          if (settled) return
+          settled = true
+          clearTimeout(timeoutId)
+          if (ack?.success && ack?.data?.message) {
+            appendSavedMessage(selectedId, ack.data.message)
+            setSending(false)
+          } else {
+            try {
+              await sendViaRestFallback(selectedId, trimmed)
+            } catch (err) {
+              setChatError(ack?.message || err?.message || 'Could not send message.')
+              setDraft(trimmed)
+            } finally {
+              setSending(false)
+            }
           }
         }
       )
     } else {
       try {
-        const res = await sendMessageRest(selectedId, trimmed, token)
-        const msg = res?.data?.message
-        if (msg) {
-          setMessagesByConv((prev) => ({
-            ...prev,
-            [selectedId]: [...(prev[selectedId] || []), msg],
-          }))
-        }
+        await sendViaRestFallback(selectedId, trimmed)
       } catch (err) {
         setChatError(err?.message || 'Could not send message.')
+        setDraft(trimmed)
+      } finally {
+        setSending(false)
       }
     }
   }
@@ -351,7 +404,12 @@ function Messages() {
             <div className="chat-sidebar-head">
               <div className="chat-sidebar-title-row">
                 <h1 className="chat-sidebar-title">Messages</h1>
-                <span className="chat-connected-badge">{threads.length} Connected</span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <span className="chat-status-pill">
+                    {connected ? '🟢 Live' : '🟡 Syncing'}
+                  </span>
+                  <span className="chat-connected-badge">{threads.length} Connected</span>
+                </div>
               </div>
 
               <div className="chat-search-wrap">
@@ -497,8 +555,8 @@ function Messages() {
                 </header>
 
                 {chatError && (
-                  <div className="chat-typing-note" role="alert">
-                    {chatError}
+                  <div className="chat-error-banner" role="alert">
+                    ⚠️ {chatError}
                   </div>
                 )}
 
@@ -547,9 +605,9 @@ function Messages() {
                   <button
                     type="submit"
                     className="chat-send-btn"
-                    disabled={!draft.trim()}
+                    disabled={!draft.trim() || sending}
                   >
-                    Send
+                    {sending ? 'Sending...' : 'Send'}
                   </button>
                 </form>
               </>

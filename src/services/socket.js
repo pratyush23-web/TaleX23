@@ -10,8 +10,10 @@ export const SOCKET_BASE_URL = (
 export function createSocketConnection(token) {
   return io(SOCKET_BASE_URL || undefined, {
     auth: { token },
-    transports: ['websocket', 'polling'],
+    transports: ['polling', 'websocket'],
     autoConnect: true,
     reconnection: true,
+    reconnectionAttempts: Infinity,
+    reconnectionDelay: 1000,
   })
 }
