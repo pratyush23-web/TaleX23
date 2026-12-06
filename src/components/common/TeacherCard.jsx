@@ -19,10 +19,22 @@ export function StarRating({ rating = 0 }) {
   )
 }
 
-function TeacherCard({ teacher, matchScore = null, explanation = '' }) {
+function TeacherCard({
+  teacher,
+  matchScore = null,
+  explanation = '',
+  connection = null,
+  onConnect = null,
+  onAccept = null,
+  onMessage = null,
+  isBusy = false,
+}) {
   const { navigate } = useNavigation()
 
   const userId = teacher.id || teacher._id
+  const effectiveConnection = connection ?? teacher.connection ?? null
+  const connStatus = effectiveConnection?.status || ''
+  const connDirection = effectiveConnection?.direction || ''
   const name = teacher.name || teacher.username || 'TaleX Peer'
   const initials = teacher.initials || name.slice(0, 2).toUpperCase()
   const gradient = teacher.gradient || 'linear-gradient(135deg, #8B5CF6, #3B82F6)'
@@ -131,16 +143,84 @@ function TeacherCard({ teacher, matchScore = null, explanation = '' }) {
       )}
 
       {/* CTA */}
-      <button
-        type="button"
-        className="tc-btn"
-        onClick={(e) => {
-          e.stopPropagation()
-          openProfile()
-        }}
-      >
-        View Profile &amp; Exchange
-      </button>
+      {onConnect ? (
+        <div className="tc-actions">
+          {connStatus === 'accepted' ? (
+            <button
+              type="button"
+              className="tc-btn tc-btn-connected"
+              onClick={(e) => {
+                e.stopPropagation()
+                if (onMessage) {
+                  onMessage(teacher)
+                } else {
+                  navigate('/messages', { partner: userId })
+                }
+              }}
+            >
+              🤝 Connected
+            </button>
+          ) : connStatus === 'pending' && connDirection === 'sent' ? (
+            <button
+              type="button"
+              className="tc-btn tc-btn-sent"
+              disabled
+              onClick={(e) => e.stopPropagation()}
+            >
+              ⏳ Request Sent
+            </button>
+          ) : connStatus === 'pending' && connDirection === 'received' ? (
+            <button
+              type="button"
+              className="tc-btn tc-btn-accept"
+              disabled={isBusy}
+              onClick={(e) => {
+                e.stopPropagation()
+                if (onAccept) {
+                  onAccept(teacher, effectiveConnection)
+                } else {
+                  navigate('/connections')
+                }
+              }}
+            >
+              {isBusy ? 'Accepting...' : '✓ Accept Request'}
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="tc-btn"
+              disabled={isBusy}
+              onClick={(e) => {
+                e.stopPropagation()
+                onConnect(teacher)
+              }}
+            >
+              {isBusy ? 'Sending...' : '🤝 Connect'}
+            </button>
+          )}
+          <button
+            type="button"
+            className="tc-btn-secondary"
+            onClick={(e) => {
+              e.stopPropagation()
+              openProfile()
+            }}
+          >
+            Profile
+          </button>
+        </div>
+      ) : (
+        <button
+          type="button"
+          className="tc-btn"
+          onClick={(e) => {
+            e.stopPropagation()
+            openProfile()
+          }}
+        >
+          View Profile &amp; Exchange
+        </button>
+      )}
     </article>
   )
 }

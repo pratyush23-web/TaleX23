@@ -5,6 +5,7 @@ import Navbar from '../components/layout/Navbar.jsx'
 import { useNavigation } from '../context/NavigationContext.jsx'
 import { useAuth } from '../context/useAuth.js'
 import {
+  acceptConnectionRequest,
   blockUser,
   cancelSentConnectionRequest,
   fetchMatchWithUser,
@@ -45,6 +46,7 @@ function UserProfile() {
   const [message, setMessage] = useState('')
   const [formError, setFormError] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const [actionBusy, setActionBusy] = useState(false)
   const [statusMessage, setStatusMessage] = useState('')
 
   const [reportOpen, setReportOpen] = useState(false)
@@ -121,6 +123,7 @@ function UserProfile() {
 
   const handleSubmitRequest = async (e) => {
     e.preventDefault()
+    if (submitting) return
     if (!skillToLearn) {
       setFormError('Please select the skill you want to learn.')
       return
@@ -153,20 +156,50 @@ function UserProfile() {
       setMessage('')
       setStatusMessage(`Connection request sent to ${profile.name}!`)
     } catch (err) {
-      setFormError(err?.message || 'Could not send connection request.')
+      if (err?.status === 409) {
+        const existing = err?.data?.errors?.[0]?.existingConnection
+        if (existing) {
+          setConnection((prev) => ({ ...(prev || {}), ...existing }))
+        } else {
+          await loadProfile()
+        }
+        setFormOpen(false)
+        setStatusMessage(err?.message || 'A connection already exists with this user.')
+      } else {
+        setFormError(err?.message || 'Could not send connection request.')
+      }
     } finally {
       setSubmitting(false)
     }
   }
 
+  const handleAcceptIncoming = async () => {
+    if (!connection?.id || actionBusy) return
+    setActionBusy(true)
+    try {
+      await acceptConnectionRequest(connection.id, token)
+      setConnection((prev) => (prev ? { ...prev, status: 'accepted' } : prev))
+      setStatusMessage(
+        `Accepted ${profile.name}! You can now message and schedule sessions.`
+      )
+    } catch (err) {
+      setStatusMessage(err?.message || 'Could not accept connection request.')
+    } finally {
+      setActionBusy(false)
+    }
+  }
+
   const handleWithdrawRequest = async () => {
-    if (!connection?.id) return
+    if (!connection?.id || actionBusy) return
+    setActionBusy(true)
     try {
       await cancelSentConnectionRequest(connection.id, token)
       setConnection(null)
       setStatusMessage('Connection request withdrawn.')
     } catch (err) {
       setStatusMessage(err?.message || 'Could not withdraw request.')
+    } finally {
+      setActionBusy(false)
     }
   }
 
@@ -331,7 +364,9 @@ function UserProfile() {
                   </button>
                 ) : connection?.status === 'accepted' ? (
                   <>
-                    <span className="pending-status-pill">🤝 Connected</span>
+                    <button type="button" className="profile-connected-pill" disabled>
+                      🤝 Connected
+                    </button>
                     <button
                       type="button"
                       className="profile-request-btn"
@@ -358,23 +393,36 @@ function UserProfile() {
                 ) : connection?.status === 'pending' ? (
                   connection.direction === 'sent' ? (
                     <>
-                      <span className="pending-status-pill">⏳ Request Pending</span>
+                      <button type="button" className="pending-status-pill" disabled>
+                        ⏳ Request Sent
+                      </button>
                       <button
                         type="button"
                         className="cancel-request-btn"
+                        disabled={actionBusy}
                         onClick={handleWithdrawRequest}
                       >
-                        Withdraw Request
+                        {actionBusy ? 'Withdrawing...' : 'Withdraw Request'}
                       </button>
                     </>
                   ) : (
-                    <button
-                      type="button"
-                      className="profile-request-btn"
-                      onClick={() => navigate('/connections')}
-                    >
-                      Respond in Connections →
-                    </button>
+                    <>
+                      <button
+                        type="button"
+                        className="profile-request-btn"
+                        disabled={actionBusy}
+                        onClick={handleAcceptIncoming}
+                      >
+                        {actionBusy ? 'Accepting...' : '✓ Accept Request'}
+                      </button>
+                      <button
+                        type="button"
+                        className="cancel-request-btn"
+                        onClick={() => navigate('/connections')}
+                      >
+                        View in Connections →
+                      </button>
+                    </>
                   )
                 ) : (
                   <button
@@ -382,7 +430,7 @@ function UserProfile() {
                     className="profile-request-btn"
                     onClick={handleOpenRequestForm}
                   >
-                    Request Skill Exchange
+                    🤝 Connect
                   </button>
                 )}
 

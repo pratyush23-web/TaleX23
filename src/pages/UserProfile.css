@@ -195,17 +195,30 @@
   transform: translateY(-1px);
 }
 
-.pending-status-pill {
+.pending-status-pill,
+.profile-connected-pill {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: var(--sp-2);
   padding: var(--sp-2) var(--sp-4);
   border-radius: var(--r-full);
+  font-size: var(--text-sm);
+  font-weight: var(--fw-bold);
+}
+
+.pending-status-pill {
   background: var(--yellow-light);
   color: var(--yellow-dark);
   border: 1.5px solid var(--yellow-mid);
-  font-size: var(--text-sm);
-  font-weight: var(--fw-bold);
+  cursor: default;
+}
+
+.profile-connected-pill {
+  background: var(--green-light);
+  color: var(--green-dark);
+  border: 1.5px solid var(--green-mid);
+  cursor: default;
 }
 
 /* ── Confirmation & Pending Banner ─────────────────────── */

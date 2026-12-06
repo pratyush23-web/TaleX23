@@ -253,6 +253,27 @@
   transform: translateY(-1px);
 }
 
+.explore-toast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  margin-bottom: var(--sp-6);
+  background: var(--green-light);
+  color: var(--green-dark);
+  border: 1.5px solid var(--green-mid);
+  border-radius: var(--r-lg);
+  font-size: var(--text-sm);
+  font-weight: var(--fw-semibold);
+}
+
+.explore-toast button {
+  color: var(--green-dark);
+  font-weight: var(--fw-bold);
+  padding: 2px 6px;
+}
+
 /* ── Results Grid ─────────────────────────────────────── */
 .explore-grid {
   display: grid;

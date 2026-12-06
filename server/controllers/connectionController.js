@@ -1,4 +1,9 @@
-const { Connection, buildPairKey } = require('../models/Connection');
+const {
+  Connection,
+  buildPairKey,
+  buildPairFilter,
+  extractId,
+} = require('../models/Connection');
 const { User } = require('../models/User');
 const Conversation = require('../models/Conversation');
 const { createNotification, formatTimeAgo } = require('../services/notificationService');
@@ -7,6 +12,48 @@ const asyncHandler = require('../utils/asyncHandler');
 const { sendSuccess } = require('../utils/apiResponse');
 const { formatUserProfile } = require('../utils/userSerializer');
 const { isValidObjectId } = require('../utils/validators');
+
+const CONNECTION_STATUS_PRIORITY = {
+  accepted: 3,
+  pending: 2,
+  rejected: 1,
+};
+
+function deduplicateFormattedConnections(list) {
+  const byPartner = new Map();
+  for (const item of list) {
+    const partnerId = item?.partner ? String(item.partner.id || item.partner._id || '') : '';
+    if (!partnerId) continue;
+    const prev = byPartner.get(partnerId);
+    if (
+      !prev ||
+      (CONNECTION_STATUS_PRIORITY[item.status] || 0) >
+        (CONNECTION_STATUS_PRIORITY[prev.status] || 0)
+    ) {
+      byPartner.set(partnerId, item);
+    }
+  }
+  return Array.from(byPartner.values());
+}
+
+function throwConflictForExisting(existing, callerId) {
+  const direction = extractId(existing.sender) === String(callerId) ? 'sent' : 'received';
+  const message =
+    existing.status === 'accepted'
+      ? 'Users are already connected'
+      : direction === 'sent'
+        ? 'Connection request already sent'
+        : 'This user has already sent you a connection request';
+  throw new ApiError(409, message, [
+    {
+      existingConnection: {
+        id: String(existing._id),
+        status: existing.status,
+        direction,
+      },
+    },
+  ]);
+}
 
 function formatConnectionRecord(connDoc, currentUserId) {
   const conn = typeof connDoc.toObject === 'function' ? connDoc.toObject() : { ...connDoc };
@@ -80,28 +127,40 @@ const sendConnectionRequest = asyncHandler(async (req, res) => {
 
   const pairKey = buildPairKey(req.user._id, receiver._id);
   const existing = await Connection.findOne({
-    pairKey,
+    ...buildPairFilter(req.user._id, receiver._id),
     status: { $in: ['pending', 'accepted'] },
   });
 
   if (existing) {
-    if (existing.status === 'accepted') {
-      throw new ApiError(409, 'You are already connected with this user');
-    }
-    throw new ApiError(409, 'A pending connection request already exists between you and this user');
+    throwConflictForExisting(existing, req.user._id);
   }
 
-  const connection = await Connection.create({
-    sender: req.user._id,
-    receiver: receiver._id,
-    pairKey,
-    status: 'pending',
-    requestType,
-    skillToLearn: String(skillToLearn).trim(),
-    skillToTeach: String(skillToTeach).trim(),
-    learningOption: String(learningOption).trim() || '1-on-1 Video Call',
-    message: String(message).trim(),
-  });
+  let connection;
+  try {
+    connection = await Connection.create({
+      sender: req.user._id,
+      receiver: receiver._id,
+      pairKey,
+      status: 'pending',
+      requestType,
+      skillToLearn: String(skillToLearn).trim(),
+      skillToTeach: String(skillToTeach).trim(),
+      learningOption: String(learningOption).trim() || '1-on-1 Video Call',
+      message: String(message).trim(),
+    });
+  } catch (err) {
+    if (err?.code === 11000) {
+      const concurrentExisting = await Connection.findOne({
+        ...buildPairFilter(req.user._id, receiver._id),
+        status: { $in: ['pending', 'accepted'] },
+      });
+      if (concurrentExisting) {
+        throwConflictForExisting(concurrentExisting, req.user._id);
+      }
+      throw new ApiError(409, 'Connection request already sent');
+    }
+    throw err;
+  }
 
   await connection.populate([
     { path: 'sender' },
@@ -147,9 +206,13 @@ const getReceivedRequests = asyncHandler(async (req, res) => {
     .populate('sender')
     .populate('receiver');
 
+  const uniqueRequests = deduplicateFormattedConnections(
+    requests.map((r) => formatConnectionRecord(r, req.user._id))
+  );
+
   return sendSuccess(res, 200, 'Received connection requests fetched successfully', {
-    requests: requests.map((r) => formatConnectionRecord(r, req.user._id)),
-    count: requests.length,
+    requests: uniqueRequests,
+    count: uniqueRequests.length,
   });
 });
 
@@ -170,9 +233,13 @@ const getSentRequests = asyncHandler(async (req, res) => {
     .populate('sender')
     .populate('receiver');
 
+  const uniqueRequests = deduplicateFormattedConnections(
+    requests.map((r) => formatConnectionRecord(r, req.user._id))
+  );
+
   return sendSuccess(res, 200, 'Sent connection requests fetched successfully', {
-    requests: requests.map((r) => formatConnectionRecord(r, req.user._id)),
-    count: requests.length,
+    requests: uniqueRequests,
+    count: uniqueRequests.length,
   });
 });
 
@@ -189,9 +256,13 @@ const getAcceptedConnections = asyncHandler(async (req, res) => {
     .populate('sender')
     .populate('receiver');
 
+  const uniqueConnections = deduplicateFormattedConnections(
+    connections.map((c) => formatConnectionRecord(c, req.user._id))
+  );
+
   return sendSuccess(res, 200, 'Accepted connections fetched successfully', {
-    connections: connections.map((c) => formatConnectionRecord(c, req.user._id)),
-    count: connections.length,
+    connections: uniqueConnections,
+    count: uniqueConnections.length,
   });
 });
 
@@ -224,6 +295,13 @@ const acceptConnectionRequest = asyncHandler(async (req, res) => {
   connection.status = 'accepted';
   connection.respondedAt = new Date();
   await connection.save();
+
+  // Remove any legacy duplicate pending records for the same pair
+  await Connection.deleteMany({
+    _id: { $ne: connection._id },
+    status: 'pending',
+    ...buildPairFilter(connection.sender._id, connection.receiver._id),
+  });
 
   // Ensure a private Conversation exists between the two newly connected users
   const participantKey = buildPairKey(connection.sender._id, connection.receiver._id);

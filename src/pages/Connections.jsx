@@ -15,6 +15,16 @@ import {
 } from '../services/api.js'
 import './Connections.css'
 
+function dedupeByPartner(list) {
+  const seen = new Set()
+  return (list || []).filter((item) => {
+    const partnerId = String(item?.partner?.id || item?.partner?._id || '')
+    if (!partnerId || seen.has(partnerId)) return false
+    seen.add(partnerId)
+    return true
+  })
+}
+
 function filterListByQuery(list, searchQuery) {
   const q = searchQuery.trim().toLowerCase()
   if (!q) return list
@@ -47,6 +57,7 @@ function Connections() {
   const [myConnections, setMyConnections] = useState([])
   const [selectedProfile, setSelectedProfile] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [busyIds, setBusyIds] = useState([])
   const [toast, setToast] = useState('')
 
   const loadAll = useCallback(async () => {
@@ -58,9 +69,9 @@ function Connections() {
         fetchSentRequests({}, token),
         fetchAcceptedConnections(token),
       ])
-      setReceivedRequests(recRes?.data?.requests || [])
-      setSentRequests(sentRes?.data?.requests || [])
-      setMyConnections(connRes?.data?.connections || [])
+      setReceivedRequests(dedupeByPartner(recRes?.data?.requests))
+      setSentRequests(dedupeByPartner(sentRes?.data?.requests))
+      setMyConnections(dedupeByPartner(connRes?.data?.connections))
     } catch (err) {
       setToast(err?.message || 'Unable to load connections.')
     } finally {
@@ -73,42 +84,58 @@ function Connections() {
   }, [loadAll])
 
   const handleAcceptRequest = async (req) => {
+    if (busyIds.includes(req.id)) return
+    setBusyIds((prev) => [...prev, req.id])
     try {
       await acceptConnectionRequest(req.id, token)
       setToast(`Accepted ${req.partner?.name || 'user'}! Moved to My Connections.`)
       await loadAll()
     } catch (err) {
       setToast(err?.message || 'Failed to accept request.')
+    } finally {
+      setBusyIds((prev) => prev.filter((id) => id !== req.id))
     }
   }
 
   const handleRejectRequest = async (req) => {
+    if (busyIds.includes(req.id)) return
+    setBusyIds((prev) => [...prev, req.id])
     try {
       await rejectConnectionRequest(req.id, token)
       setToast(`Declined request from ${req.partner?.name || 'user'}.`)
       await loadAll()
     } catch (err) {
       setToast(err?.message || 'Failed to reject request.')
+    } finally {
+      setBusyIds((prev) => prev.filter((id) => id !== req.id))
     }
   }
 
   const handleDismissOrRemove = async (connId, label = 'Removed') => {
+    if (busyIds.includes(connId)) return
+    setBusyIds((prev) => [...prev, connId])
     try {
       await removeConnection(connId, token)
       setToast(label)
       await loadAll()
     } catch (err) {
       setToast(err?.message || 'Unable to remove connection.')
+    } finally {
+      setBusyIds((prev) => prev.filter((id) => id !== connId))
     }
   }
 
   const handleCancelSentRequest = async (req) => {
+    if (busyIds.includes(req.id)) return
+    setBusyIds((prev) => [...prev, req.id])
     try {
       await cancelSentConnectionRequest(req.id, token)
       setToast(`Cancelled request to ${req.partner?.name || 'user'}.`)
       await loadAll()
     } catch (err) {
       setToast(err?.message || 'Failed to cancel request.')
+    } finally {
+      setBusyIds((prev) => prev.filter((id) => id !== req.id))
     }
   }
 
@@ -290,6 +317,7 @@ function Connections() {
                               <button
                                 type="button"
                                 className="conn-btn-accept"
+                                disabled={busyIds.includes(req.id)}
                                 onClick={() => handleAcceptRequest(req)}
                               >
                                 ✓ Accept
@@ -297,6 +325,7 @@ function Connections() {
                               <button
                                 type="button"
                                 className="conn-btn-reject"
+                                disabled={busyIds.includes(req.id)}
                                 onClick={() => handleRejectRequest(req)}
                               >
                                 ✕ Reject
@@ -411,6 +440,7 @@ function Connections() {
                             <button
                               type="button"
                               className="conn-btn-reject"
+                              disabled={busyIds.includes(req.id)}
                               onClick={() => handleCancelSentRequest(req)}
                             >
                               Cancel Request
@@ -518,6 +548,7 @@ function Connections() {
                           <button
                             type="button"
                             className="conn-btn-reject"
+                            disabled={busyIds.includes(conn.id)}
                             onClick={() =>
                               handleDismissOrRemove(
                                 conn.id,

@@ -1,5 +1,5 @@
 const { User, SKILL_LEVELS } = require('../models/User');
-const { Connection, buildPairKey } = require('../models/Connection');
+const { Connection, buildPairFilter, extractId } = require('../models/Connection');
 const { Session } = require('../models/Session');
 const Review = require('../models/Review');
 const { Report } = require('../models/Report');
@@ -460,8 +460,39 @@ const exploreUsers = asyncHandler(async (req, res) => {
     User.countDocuments(filter),
   ]);
 
+  const connectionMap = new Map();
+  if (req.user && users.length > 0) {
+    const userIds = users.map((u) => u._id);
+    const activeConnections = await Connection.find({
+      status: { $in: ['pending', 'accepted'] },
+      $or: [
+        { sender: req.user._id, receiver: { $in: userIds } },
+        { receiver: req.user._id, sender: { $in: userIds } },
+      ],
+    })
+      .select('_id sender receiver status')
+      .lean();
+
+    for (const conn of activeConnections) {
+      const isSender = extractId(conn.sender) === String(req.user._id);
+      const partnerId = isSender ? extractId(conn.receiver) : extractId(conn.sender);
+      const prev = connectionMap.get(partnerId);
+      if (!prev || conn.status === 'accepted') {
+        connectionMap.set(partnerId, {
+          id: String(conn._id),
+          status: conn.status,
+          direction: isSender ? 'sent' : 'received',
+        });
+      }
+    }
+  }
+
   return sendSuccess(res, 200, 'Users fetched successfully', {
-    users: users.map((u) => formatUserProfile(u, { includeEmail: false })),
+    users: users.map((u) => {
+      const profile = formatUserProfile(u, { includeEmail: false });
+      profile.connection = connectionMap.get(String(profile.id || profile._id)) || null;
+      return profile;
+    }),
     pagination: {
       page: pageNum,
       limit: limitNum,
@@ -513,9 +544,13 @@ const getUserById = asyncHandler(async (req, res) => {
     }
 
     if (String(req.user._id) !== String(user._id)) {
-      const conn = await Connection.findOne({
-        pairKey: buildPairKey(req.user._id, user._id),
-      }).sort({ createdAt: -1 });
+      const pairConnections = await Connection.find(
+        buildPairFilter(req.user._id, user._id)
+      ).sort({ createdAt: -1 });
+      const connPriority = { accepted: 3, pending: 2, rejected: 1 };
+      const conn = pairConnections.sort(
+        (a, b) => (connPriority[b.status] || 0) - (connPriority[a.status] || 0)
+      )[0];
       if (conn) {
         connectionInfo = {
           id: String(conn._id),
@@ -582,9 +617,7 @@ const blockUser = asyncHandler(async (req, res) => {
   });
 
   // Remove any existing connection between the two users
-  await Connection.deleteMany({
-    pairKey: buildPairKey(req.user._id, target._id),
-  });
+  await Connection.deleteMany(buildPairFilter(req.user._id, target._id));
 
   return sendSuccess(res, 200, `Blocked ${target.name || target.username || 'user'}`, {
     blockedUserId: String(target._id),

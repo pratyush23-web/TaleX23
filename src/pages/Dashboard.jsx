@@ -35,6 +35,7 @@ function Dashboard() {
   const [matches, setMatches] = useState([])
   const [threads, setThreads] = useState([])
   const [sentMatchIds, setSentMatchIds] = useState([])
+  const [sendingMatchIds, setSendingMatchIds] = useState([])
   const [sessionFilter, setSessionFilter] = useState('all')
   const [newSkillType, setNewSkillType] = useState('learn')
   const [newSkillName, setNewSkillName] = useState('')
@@ -167,9 +168,12 @@ function Dashboard() {
 
   const handleSendMatchRequest = async (match) => {
     const partner = match.user
-    const partnerId = partner.id || partner._id
-    if (sentMatchIds.includes(partnerId)) return
+    const partnerId = String(partner.id || partner._id || '')
+    if (!partnerId || sentMatchIds.includes(partnerId) || sendingMatchIds.includes(partnerId)) {
+      return
+    }
 
+    setSendingMatchIds((prev) => [...prev, partnerId])
     try {
       const skillToLearn =
         match.matchedSkills?.youLearn?.[0]?.offeredSkill || partner.teaches || ''
@@ -188,7 +192,15 @@ function Dashboard() {
       setSentMatchIds((prev) => [...prev, partnerId])
       setToast(`Skill-exchange request sent to ${partner.name || partner.username}!`)
     } catch (err) {
-      setToast(err?.message || 'Could not send request.')
+      if (err?.status === 409) {
+        setSentMatchIds((prev) => (prev.includes(partnerId) ? prev : [...prev, partnerId]))
+        setToast(err?.message || 'Connection request already exists.')
+        await loadDashboardData()
+      } else {
+        setToast(err?.message || 'Could not send request.')
+      }
+    } finally {
+      setSendingMatchIds((prev) => prev.filter((id) => id !== partnerId))
     }
   }
 
@@ -585,8 +597,9 @@ function Dashboard() {
                     ) : (
                       matches.map((match) => {
                         const partner = match.user
-                        const partnerId = partner.id || partner._id
+                        const partnerId = String(partner.id || partner._id || '')
                         const isSent = sentMatchIds.includes(partnerId)
+                        const isSending = sendingMatchIds.includes(partnerId)
                         return (
                           <div key={partnerId} className="match-item">
                             <div className="session-left">
@@ -610,9 +623,10 @@ function Dashboard() {
                             <button
                               type="button"
                               className={`match-swap-btn${isSent ? ' sent' : ''}`}
+                              disabled={isSent || isSending}
                               onClick={() => handleSendMatchRequest(match)}
                             >
-                              {isSent ? 'Request Sent ✓' : 'Request Swap'}
+                              {isSending ? 'Sending...' : isSent ? 'Request Sent ✓' : '🤝 Connect'}
                             </button>
                           </div>
                         )

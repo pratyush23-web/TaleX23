@@ -221,6 +221,61 @@
   outline-offset: 3px;
 }
 
+.tc-actions {
+  display: flex;
+  gap: var(--sp-2);
+  margin-top: auto;
+}
+
+.tc-actions .tc-btn {
+  flex: 1;
+  margin-top: 0;
+}
+
+.tc-btn:disabled {
+  opacity: 0.72;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.tc-btn-sent {
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  border: 1.5px solid var(--border);
+  box-shadow: none;
+}
+
+.tc-btn-connected {
+  background: var(--green-light);
+  color: var(--green-dark);
+  border: 1.5px solid var(--green-mid);
+  box-shadow: none;
+}
+
+.tc-btn-accept {
+  background: linear-gradient(135deg, var(--green), var(--teal, #14b8a6));
+  color: white;
+}
+
+.tc-btn-secondary {
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-md);
+  font-size: var(--text-sm);
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
+  transition: border-color var(--t-fast), background var(--t-fast);
+}
+
+.tc-btn-secondary:hover {
+  border-color: var(--purple);
+  background: var(--purple-light);
+  color: var(--purple);
+}
+
 @media (max-width: 640px) {
   .teacher-card { padding: var(--sp-5); }
 }

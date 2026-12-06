@@ -5,7 +5,12 @@ import Navbar from '../components/layout/Navbar.jsx'
 import { useNavigation } from '../context/NavigationContext.jsx'
 import { useAuth } from '../context/useAuth.js'
 import { CATEGORIES } from '../data/categoriesData.js'
-import { exploreUsers, fetchMatches } from '../services/api.js'
+import {
+  acceptConnectionRequest,
+  exploreUsers,
+  fetchMatches,
+  sendConnectionRequest,
+} from '../services/api.js'
 import './Explore.css'
 
 function SearchIcon() {
@@ -30,7 +35,7 @@ function SearchIcon() {
 
 function Explore() {
   const { searchParams, navigate } = useNavigation()
-  const { token, isAuthenticated } = useAuth()
+  const { user, token, isAuthenticated } = useAuth()
 
   const query = searchParams.get('q') || ''
   const selectedCategory = searchParams.get('category') || 'All'
@@ -40,6 +45,9 @@ function Explore() {
   const [results, setResults] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [connectionOverrides, setConnectionOverrides] = useState({})
+  const [busyUserIds, setBusyUserIds] = useState([])
+  const [toast, setToast] = useState('')
 
   const updateUrlParams = (nextQuery, nextCategory, options = {}) => {
     navigate(
@@ -68,6 +76,85 @@ function Explore() {
   const handleClearFilters = () => {
     setLocationPref('')
     navigate('/explore', null, { preserveScroll: true })
+  }
+
+  const handleConnectPeer = async (teacher) => {
+    const partnerId = String(teacher.id || teacher._id || '')
+    if (!partnerId) return
+    if (!isAuthenticated || !token) {
+      navigate('/login', { redirect: '/explore' })
+      return
+    }
+    if (busyUserIds.includes(partnerId)) return
+
+    setBusyUserIds((prev) => [...prev, partnerId])
+    try {
+      const skillToLearn = teacher.teachingSkills?.[0]?.name || teacher.teaches || ''
+      const skillToTeach = user?.teachingSkills?.[0]?.name || user?.teaches || ''
+      const res = await sendConnectionRequest(
+        {
+          receiverId: partnerId,
+          requestType: 'Skill Exchange',
+          skillToLearn,
+          skillToTeach,
+        },
+        token
+      )
+      const created = res?.data?.connection
+      setConnectionOverrides((prev) => ({
+        ...prev,
+        [partnerId]: {
+          id: created?.id || '',
+          status: created?.status || 'pending',
+          direction: 'sent',
+        },
+      }))
+      setToast(`Connection request sent to ${teacher.name || teacher.username}!`)
+    } catch (err) {
+      const existing = err?.data?.errors?.[0]?.existingConnection
+      if (err?.status === 409) {
+        setConnectionOverrides((prev) => ({
+          ...prev,
+          [partnerId]: existing || {
+            status: 'pending',
+            direction: 'sent',
+          },
+        }))
+        setToast(err?.message || 'Connection request already exists.')
+      } else {
+        setToast(err?.message || 'Could not send connection request.')
+      }
+    } finally {
+      setBusyUserIds((prev) => prev.filter((id) => id !== partnerId))
+    }
+  }
+
+  const handleAcceptPeer = async (teacher, existingConn) => {
+    const partnerId = String(teacher.id || teacher._id || '')
+    const connId = existingConn?.id
+    if (!partnerId || !connId) {
+      navigate('/connections')
+      return
+    }
+    if (busyUserIds.includes(partnerId)) return
+
+    setBusyUserIds((prev) => [...prev, partnerId])
+    try {
+      await acceptConnectionRequest(connId, token)
+      setConnectionOverrides((prev) => ({
+        ...prev,
+        [partnerId]: {
+          id: connId,
+          status: 'accepted',
+          direction: 'received',
+        },
+      }))
+      setToast(`Accepted ${teacher.name || teacher.username}! You can now chat & schedule.`)
+    } catch (err) {
+      setToast(err?.message || 'Could not accept connection request.')
+    } finally {
+      setBusyUserIds((prev) => prev.filter((id) => id !== partnerId))
+    }
   }
 
   const activeMode = isAuthenticated ? viewMode : 'all'
@@ -295,6 +382,19 @@ function Explore() {
               )}
             </div>
 
+            {toast && (
+              <div className="explore-toast" role="status">
+                <span>✓ {toast}</span>
+                <button
+                  type="button"
+                  onClick={() => setToast('')}
+                  aria-label="Dismiss notification"
+                >
+                  ✕
+                </button>
+              </div>
+            )}
+
             {error ? (
               <div className="explore-empty">
                 <div className="empty-emoji" aria-hidden="true">
@@ -312,14 +412,22 @@ function Explore() {
               </div>
             ) : results.length > 0 ? (
               <div className="explore-grid">
-                {results.map((item) => (
-                  <TeacherCard
-                    key={item.teacher.id || item.teacher._id}
-                    teacher={item.teacher}
-                    matchScore={item.matchScore}
-                    explanation={item.explanation}
-                  />
-                ))}
+                {results.map((item) => {
+                  const peerId = String(item.teacher.id || item.teacher._id || '')
+                  return (
+                    <TeacherCard
+                      key={peerId}
+                      teacher={item.teacher}
+                      matchScore={item.matchScore}
+                      explanation={item.explanation}
+                      connection={connectionOverrides[peerId] ?? item.teacher.connection ?? null}
+                      onConnect={handleConnectPeer}
+                      onAccept={handleAcceptPeer}
+                      onMessage={(t) => navigate('/messages', { partner: t.id || t._id })}
+                      isBusy={busyUserIds.includes(peerId)}
+                    />
+                  )
+                })}
               </div>
             ) : (
               <div className="explore-empty">

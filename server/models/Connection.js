@@ -15,6 +15,18 @@ function buildPairKey(userA, userB) {
   return [extractId(userA), extractId(userB)].sort().join(':');
 }
 
+function buildPairFilter(userA, userB) {
+  const idA = extractId(userA);
+  const idB = extractId(userB);
+  return {
+    $or: [
+      { pairKey: buildPairKey(idA, idB) },
+      { sender: idA, receiver: idB },
+      { sender: idB, receiver: idA },
+    ],
+  };
+}
+
 const ConnectionSchema = new mongoose.Schema(
   {
     sender: {
@@ -110,5 +122,6 @@ module.exports = {
   Connection,
   CONNECTION_STATUSES,
   buildPairKey,
+  buildPairFilter,
   extractId,
 };

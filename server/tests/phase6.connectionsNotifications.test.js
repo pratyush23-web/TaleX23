@@ -156,3 +156,116 @@ test('Connection request lifecycle, authorization checks, duplicate guards, and 
   });
   assert.equal(cancelRes.status, 200);
 });
+
+test('Prevents duplicate connections across concurrent requests, exposes state in explore, and deduplicates legacy DB duplicates', async () => {
+  const { deduplicateAndRepairConnections } = require('../utils/repairKeys');
+  const { buildPairKey } = require('../models/Connection');
+
+  const dave = await registerUser('Dave', 'dave_p6@talex.dev', 'dave_p6');
+  const erin = await registerUser('Erin', 'erin_p6@talex.dev', 'erin_p6');
+  const fiona = await registerUser('Fiona', 'fiona_p6@talex.dev', 'fiona_p6');
+
+  // Concurrent POST requests from Dave -> Erin: one succeeds (201), duplicate(s) get 409 Conflict
+  const [r1, r2, r3] = await Promise.all([
+    fetch(`${baseUrl}/api/connections/request`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${dave.token}`,
+      },
+      body: JSON.stringify({ receiverId: erin.user._id, skillToLearn: 'React' }),
+    }),
+    fetch(`${baseUrl}/api/connections/request`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${dave.token}`,
+      },
+      body: JSON.stringify({ receiverId: erin.user._id, skillToLearn: 'React' }),
+    }),
+    fetch(`${baseUrl}/api/connections/request`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${erin.token}`,
+      },
+      body: JSON.stringify({ receiverId: dave.user._id, skillToLearn: 'Python' }),
+    }),
+  ]);
+
+  const statuses = [r1.status, r2.status, r3.status].sort((a, b) => a - b);
+  assert.deepEqual(statuses, [201, 409, 409]);
+
+  // Same-direction repeat returns 409 with existingConnection metadata
+  const repeatRes = await fetch(`${baseUrl}/api/connections/request`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${dave.token}`,
+    },
+    body: JSON.stringify({ receiverId: erin.user._id }),
+  });
+  assert.equal(repeatRes.status, 409);
+  const repeatBody = await repeatRes.json();
+  assert.equal(repeatBody.errors?.[0]?.existingConnection?.status, 'pending');
+  assert.equal(repeatBody.errors?.[0]?.existingConnection?.direction, 'sent');
+
+  // Explore endpoint attaches live connection state for logged-in caller
+  const exploreRes = await fetch(`${baseUrl}/api/users/explore?q=erin_p6`, {
+    headers: { Authorization: `Bearer ${dave.token}` },
+  });
+  const exploreBody = await exploreRes.json();
+  assert.equal(exploreRes.status, 200);
+  const erinCard = exploreBody.data.users.find((u) => u.username === 'erin_p6');
+  assert.equal(erinCard.connection.status, 'pending');
+  assert.equal(erinCard.connection.direction, 'sent');
+
+  // Simulate legacy duplicate DB records bypassing the index
+  await Connection.collection.dropIndexes();
+  const pairKeyDF = buildPairKey(dave.user._id, fiona.user._id);
+  const c1 = await Connection.collection.insertOne({
+    sender: new mongoose.Types.ObjectId(dave.user._id),
+    receiver: new mongoose.Types.ObjectId(fiona.user._id),
+    pairKey: pairKeyDF,
+    status: 'accepted',
+    createdAt: new Date(Date.now() - 10000),
+    updatedAt: new Date(Date.now() - 10000),
+  });
+  await Connection.collection.insertOne({
+    sender: new mongoose.Types.ObjectId(fiona.user._id),
+    receiver: new mongoose.Types.ObjectId(dave.user._id),
+    pairKey: '{legacy-corrupted}',
+    status: 'accepted',
+    createdAt: new Date(Date.now() - 5000),
+    updatedAt: new Date(Date.now() - 5000),
+  });
+  await Connection.collection.insertOne({
+    sender: new mongoose.Types.ObjectId(dave.user._id),
+    receiver: new mongoose.Types.ObjectId(fiona.user._id),
+    pairKey: '{legacy-pending}',
+    status: 'pending',
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  });
+
+  // GET /api/connections deduplicates even before migration runs
+  const preCleanGet = await fetch(`${baseUrl}/api/connections`, {
+    headers: { Authorization: `Bearer ${dave.token}` },
+  });
+  const preCleanBody = await preCleanGet.json();
+  assert.equal(preCleanBody.data.connections.length, 1);
+  assert.equal(preCleanBody.data.count, 1);
+
+  // Deduplication migration cleans duplicates and rebuilds unique partial index
+  const cleanupResult = await deduplicateAndRepairConnections({ syncIndexes: true });
+  assert.equal(cleanupResult.removedDuplicateConnections, 2);
+
+  const remainingDF = await Connection.find({
+    $or: [
+      { sender: dave.user._id, receiver: fiona.user._id },
+      { sender: fiona.user._id, receiver: dave.user._id },
+    ],
+  });
+  assert.equal(remainingDF.length, 1);
+  assert.equal(String(remainingDF[0]._id), String(c1.insertedId));
+});
