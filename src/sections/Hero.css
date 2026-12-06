@@ -147,7 +147,7 @@
   display: flex;
   align-items: flex-start;
   gap: var(--sp-3);
-  margin-bottom: var(--sp-10);
+  margin-bottom: 0;
   flex-wrap: wrap;
 }
 

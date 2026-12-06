@@ -5,13 +5,6 @@ import './Hero.css'
 /* ── Data ──────────────────────────────────────────────── */
 const trendingSkills = ['React', 'Piano', 'Spanish', 'Photography', 'Python', 'Guitar', 'UI Design', 'Yoga']
 
-const stats = [
-  { number: '12K+', label: 'Skills Listed'    },
-  { number: '48K+', label: 'Active Learners'  },
-  { number: '4.9',  label: 'Avg. Rating'      },
-  { number: '120+', label: 'Categories'       },
-]
-
 /* ── Search icon ───────────────────────────────────────── */
 function SearchIcon() {
   return (
@@ -98,16 +91,6 @@ function Hero() {
                 </button>
               ))}
             </div>
-          </div>
-
-          {/* Stats */}
-          <div className="hero-stats">
-            {stats.map(s => (
-              <div key={s.label} className="stat">
-                <span className="stat-number">{s.number}</span>
-                <span className="stat-label">{s.label}</span>
-              </div>
-            ))}
           </div>
         </div>
 
