@@ -37,6 +37,16 @@ function errorHandler(err, _req, res, _next) {
     errors = details;
   }
 
+  // Multer file upload limits & multipart errors
+  if (err.name === 'MulterError') {
+    statusCode = 400;
+    if (err.code === 'LIMIT_FILE_SIZE') {
+      message = 'Profile photo must be 5 MB or smaller';
+    } else {
+      message = err.message || 'Invalid file upload';
+    }
+  }
+
   // MongoDB duplicate key error
   if (err.code === 11000) {
     statusCode = 409;

@@ -127,6 +127,17 @@ export function AuthProvider({ children }) {
     [setAuthSession]
   )
 
+  const syncUser = useCallback(
+    (nextUser) => {
+      if (!nextUser) return
+      if (token) {
+        persistAuth(token, nextUser)
+      }
+      setUser(nextUser)
+    },
+    [token]
+  )
+
   const updateProfile = useCallback(
     async (profileData) => {
       if (!token) {
@@ -168,6 +179,7 @@ export function AuthProvider({ children }) {
         login,
         logout,
         updateProfile,
+        syncUser,
         setAuthSession,
       }}
     >

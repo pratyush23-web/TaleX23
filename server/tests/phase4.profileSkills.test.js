@@ -172,3 +172,107 @@ test('Profile setup, skill catalog, add/update/remove skills, location, availabi
   assert.equal(exploreBody.data.users[0].username, 'elena_ui');
   assert.equal(exploreBody.data.users[0].email, undefined);
 });
+
+test('POST /api/upload/avatar enforces auth, MIME type, 5 MB limit, and persists Cloudinary URL', async () => {
+  const { PassThrough } = require('node:stream');
+  const cloudinary = require('cloudinary').v2;
+  const config = require('../config/env');
+
+  // Register user for upload test
+  const regRes = await fetch(`${baseUrl}/api/auth/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      email: 'avatar_user@talex.dev',
+      username: 'avatar_user',
+      password: 'password123',
+    }),
+  });
+  const { data: regData } = await regRes.json();
+  const token = regData.token;
+
+  // 1. Unauthenticated upload rejected (401)
+  const unauthForm = new FormData();
+  unauthForm.append('avatar', new Blob(['fake'], { type: 'image/png' }), 'avatar.png');
+  const unauthRes = await fetch(`${baseUrl}/api/upload/avatar`, {
+    method: 'POST',
+    body: unauthForm,
+  });
+  assert.equal(unauthRes.status, 401);
+
+  // 2. Missing file rejected (400)
+  const emptyRes = await fetch(`${baseUrl}/api/upload/avatar`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}` },
+    body: new FormData(),
+  });
+  assert.equal(emptyRes.status, 400);
+
+  // 3. Disallowed MIME type rejected (400)
+  const badMimeForm = new FormData();
+  badMimeForm.append('avatar', new Blob(['hello'], { type: 'text/plain' }), 'notes.txt');
+  const badMimeRes = await fetch(`${baseUrl}/api/upload/avatar`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}` },
+    body: badMimeForm,
+  });
+  assert.equal(badMimeRes.status, 400);
+
+  // 4. Oversized (> 5 MB) file rejected (400)
+  const oversizedBuffer = Buffer.alloc(5 * 1024 * 1024 + 64, 1);
+  const bigForm = new FormData();
+  bigForm.append('avatar', new Blob([oversizedBuffer], { type: 'image/png' }), 'huge.png');
+  const bigRes = await fetch(`${baseUrl}/api/upload/avatar`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}` },
+    body: bigForm,
+  });
+  assert.equal(bigRes.status, 400);
+
+  // 5. Valid PNG uploaded via Cloudinary stream mock persists HTTPS URL on User.profileImage
+  const prevCloudinaryConfig = { ...config.cloudinary };
+  const origUploadStream = cloudinary.uploader.upload_stream;
+  const uploadedUrl = 'https://res.cloudinary.com/demo/image/upload/v1/talex/avatars/test.webp';
+
+  config.cloudinary = {
+    cloudName: 'demo',
+    apiKey: 'key123',
+    apiSecret: 'secret123',
+  };
+  cloudinary.uploader.upload_stream = (_options, cb) => {
+    const pass = new PassThrough();
+    const chunks = [];
+    pass.on('data', (chunk) => chunks.push(chunk));
+    pass.on('end', () => {
+      cb(null, {
+        secure_url: uploadedUrl,
+        public_id: 'talex/avatars/test',
+      });
+    });
+    return pass;
+  };
+
+  try {
+    const validForm = new FormData();
+    validForm.append(
+      'avatar',
+      new Blob([Buffer.from('png-binary-stub')], { type: 'image/png' }),
+      'me.png'
+    );
+    const uploadRes = await fetch(`${baseUrl}/api/upload/avatar`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      body: validForm,
+    });
+    const uploadBody = await uploadRes.json();
+    assert.equal(uploadRes.status, 200);
+    assert.equal(uploadBody.data.profileImage, uploadedUrl);
+    assert.equal(uploadBody.data.user.profileImage, uploadedUrl);
+
+    const savedUser = await User.findById(regData.user._id);
+    assert.equal(savedUser.profileImage, uploadedUrl);
+  } finally {
+    config.cloudinary = prevCloudinaryConfig;
+    cloudinary.uploader.upload_stream = origUploadStream;
+  }
+});

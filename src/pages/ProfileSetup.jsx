@@ -1,9 +1,14 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Footer from '../components/layout/Footer.jsx'
 import Navbar from '../components/layout/Navbar.jsx'
 import { useNavigation } from '../context/NavigationContext.jsx'
 import { useAuth } from '../context/useAuth.js'
-import { createCatalogSkill, fetchSkillsCatalog } from '../services/api.js'
+import {
+  createCatalogSkill,
+  fetchSkillsCatalog,
+  updateProfileImage,
+  uploadAvatar,
+} from '../services/api.js'
 import './Auth.css'
 import './ProfileSetup.css'
 
@@ -11,6 +16,8 @@ const SKILL_LEVELS = ['Beginner', 'Intermediate', 'Advanced']
 const DAYS_OPTIONS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 const TIME_SLOT_OPTIONS = ['Morning', 'Afternoon', 'Evening', 'Weekend']
 const USERNAME_REGEX = /^[a-zA-Z0-9_.]{3,24}$/
+const ALLOWED_AVATAR_TYPES = ['image/jpeg', 'image/png', 'image/webp']
+const MAX_AVATAR_BYTES = 5 * 1024 * 1024
 
 function normalizeSkillList(list = [], defaultLevel = 'Intermediate') {
   return list
@@ -130,8 +137,10 @@ function SkillSelector({
 
 function ProfileSetup() {
   const { searchParams, navigate } = useNavigation()
-  const { user, token, isAuthenticated, updateProfile } = useAuth()
+  const { user, token, isAuthenticated, updateProfile, syncUser } = useAuth()
   const signupEmail = searchParams.get('email') || user?.email || ''
+  const fileInputRef = useRef(null)
+  const localPreviewRef = useRef('')
 
   const initialTeach = normalizeSkillList(user?.teachingSkills, 'Intermediate')
   const initialLearn = normalizeSkillList(user?.learningSkills, 'Beginner')
@@ -144,6 +153,10 @@ function ProfileSetup() {
   const [city, setCity] = useState(() => user?.location?.city || '')
   const [country, setCountry] = useState(() => user?.location?.country || '')
   const [profileImage, setProfileImage] = useState(() => user?.profileImage || '')
+  const [avatarPreviewUrl, setAvatarPreviewUrl] = useState('')
+  const [uploadingAvatar, setUploadingAvatar] = useState(false)
+  const [avatarError, setAvatarError] = useState('')
+  const [avatarStatus, setAvatarStatus] = useState('')
   const [bio, setBio] = useState(() => user?.bio || '')
   const [interestsText, setInterestsText] = useState(() =>
     (user?.interests || []).join(', ')
@@ -178,6 +191,117 @@ function ProfileSetup() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  useEffect(() => {
+    return () => {
+      if (localPreviewRef.current) {
+        URL.revokeObjectURL(localPreviewRef.current)
+      }
+    }
+  }, [])
+
+  const openPhotoPicker = () => {
+    if (uploadingAvatar) return
+    fileInputRef.current?.click()
+  }
+
+  const handleAvatarFileChange = async (e) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+
+    setAvatarError('')
+    setAvatarStatus('')
+
+    if (!ALLOWED_AVATAR_TYPES.includes(file.type)) {
+      setAvatarError('Please select a JPG, PNG, or WebP image.')
+      if (fileInputRef.current) fileInputRef.current.value = ''
+      return
+    }
+
+    if (file.size > MAX_AVATAR_BYTES) {
+      setAvatarError('Photo must be 5 MB or smaller.')
+      if (fileInputRef.current) fileInputRef.current.value = ''
+      return
+    }
+
+    if (!token) {
+      setAvatarError('Please log in before uploading a profile photo.')
+      if (fileInputRef.current) fileInputRef.current.value = ''
+      return
+    }
+
+    if (localPreviewRef.current) {
+      URL.revokeObjectURL(localPreviewRef.current)
+    }
+    const objectUrl = URL.createObjectURL(file)
+    localPreviewRef.current = objectUrl
+    setAvatarPreviewUrl(objectUrl)
+    setUploadingAvatar(true)
+
+    try {
+      const res = await uploadAvatar(file, token)
+      const uploadedUrl = res?.data?.profileImage || res?.data?.user?.profileImage || ''
+      if (uploadedUrl) {
+        setProfileImage(uploadedUrl)
+      }
+      if (res?.data?.user) {
+        syncUser(res.data.user)
+      }
+      setAvatarPreviewUrl('')
+      URL.revokeObjectURL(objectUrl)
+      localPreviewRef.current = ''
+      setAvatarStatus('Profile photo uploaded successfully.')
+    } catch (err) {
+      setAvatarPreviewUrl('')
+      URL.revokeObjectURL(objectUrl)
+      localPreviewRef.current = ''
+      setAvatarError(err?.message || 'Failed to upload profile photo. Please try again.')
+    } finally {
+      setUploadingAvatar(false)
+      if (fileInputRef.current) {
+        fileInputRef.current.value = ''
+      }
+    }
+  }
+
+  const handleRemoveAvatar = async () => {
+    if (uploadingAvatar) return
+    setAvatarError('')
+    setAvatarStatus('')
+
+    if (localPreviewRef.current) {
+      URL.revokeObjectURL(localPreviewRef.current)
+      localPreviewRef.current = ''
+    }
+    setAvatarPreviewUrl('')
+
+    if (!token) {
+      setProfileImage('')
+      return
+    }
+
+    setUploadingAvatar(true)
+    try {
+      const res = await updateProfileImage('', token)
+      setProfileImage('')
+      if (res?.data?.user) {
+        syncUser(res.data.user)
+      }
+      setAvatarStatus('Profile photo removed.')
+    } catch (err) {
+      setAvatarError(err?.message || 'Could not remove profile photo.')
+    } finally {
+      setUploadingAvatar(false)
+      if (fileInputRef.current) {
+        fileInputRef.current.value = ''
+      }
+    }
+  }
+
+  const displayAvatarSrc = avatarPreviewUrl || profileImage
+  const displayInitials =
+    user?.initials ||
+    (fullName || username || signupEmail || 'TX').trim().slice(0, 2).toUpperCase()
 
   const toggleSkillInList = (list, setList, skillName, defaultLevel, errorKey) => {
     const exists = list.some((s) => s.name.toLowerCase() === skillName.toLowerCase())
@@ -442,6 +566,90 @@ function ProfileSetup() {
                 )}
 
                 <form className="auth-form" onSubmit={handleSubmit} noValidate>
+                  {/* Profile Photo Upload */}
+                  <div className="avatar-upload-box">
+                    <input
+                      ref={fileInputRef}
+                      id="setup-avatar-file"
+                      type="file"
+                      accept="image/png, image/jpeg, image/webp"
+                      className="avatar-file-input"
+                      onChange={handleAvatarFileChange}
+                    />
+
+                    <button
+                      type="button"
+                      className="avatar-preview-trigger"
+                      onClick={openPhotoPicker}
+                      disabled={uploadingAvatar}
+                      aria-label="Upload profile photo"
+                    >
+                      <div
+                        className="avatar-preview-circle"
+                        style={
+                          displayAvatarSrc
+                            ? undefined
+                            : {
+                                background:
+                                  user?.gradient ||
+                                  'linear-gradient(135deg, #8B5CF6, #3B82F6)',
+                              }
+                        }
+                      >
+                        {displayAvatarSrc ? (
+                          <img
+                            src={displayAvatarSrc}
+                            alt="Profile avatar preview"
+                            className="avatar-preview-img"
+                          />
+                        ) : (
+                          <span>{displayInitials}</span>
+                        )}
+
+                        {uploadingAvatar && (
+                          <div className="avatar-upload-overlay" aria-hidden="true">
+                            <span className="avatar-spinner" />
+                          </div>
+                        )}
+                      </div>
+                    </button>
+
+                    <div className="avatar-upload-info">
+                      <span className="form-label">Profile Photo (Optional)</span>
+                      <p className="avatar-upload-hint">
+                        JPG, PNG, or WebP up to 5 MB. Automatically cropped to a square avatar.
+                      </p>
+                      <div className="avatar-upload-actions">
+                        <button
+                          type="button"
+                          className="avatar-upload-btn"
+                          onClick={openPhotoPicker}
+                          disabled={uploadingAvatar}
+                        >
+                          {uploadingAvatar
+                            ? 'Uploading...'
+                            : displayAvatarSrc
+                              ? 'Change Photo'
+                              : 'Upload Photo'}
+                        </button>
+                        {(displayAvatarSrc || profileImage) && (
+                          <button
+                            type="button"
+                            className="avatar-remove-btn"
+                            onClick={handleRemoveAvatar}
+                            disabled={uploadingAvatar}
+                          >
+                            Remove
+                          </button>
+                        )}
+                      </div>
+                      {avatarError && <span className="form-error">{avatarError}</span>}
+                      {!avatarError && avatarStatus && (
+                        <span className="avatar-upload-success">{avatarStatus}</span>
+                      )}
+                    </div>
+                  </div>
+
                   <div className="setup-row">
                     <div className="form-group">
                       <label htmlFor="setup-fullname" className="form-label">
@@ -483,41 +691,25 @@ function ProfileSetup() {
                     </div>
                   </div>
 
-                  <div className="setup-row">
-                    <div className="form-group">
-                      <label htmlFor="setup-institution" className="form-label">
-                        College / Organization
-                      </label>
-                      <input
-                        id="setup-institution"
-                        type="text"
-                        className={`form-input${errors.institution ? ' has-error' : ''}`}
-                        placeholder="e.g. IIT Bombay or Acme Corp"
-                        value={institution}
-                        onChange={(e) => {
-                          setInstitution(e.target.value)
-                          if (errors.institution)
-                            setErrors((prev) => ({ ...prev, institution: '' }))
-                        }}
-                      />
-                      {errors.institution && (
-                        <span className="form-error">{errors.institution}</span>
-                      )}
-                    </div>
-
-                    <div className="form-group">
-                      <label htmlFor="setup-image" className="form-label">
-                        Profile Image URL (Optional)
-                      </label>
-                      <input
-                        id="setup-image"
-                        type="url"
-                        className="form-input"
-                        placeholder="https://..."
-                        value={profileImage}
-                        onChange={(e) => setProfileImage(e.target.value)}
-                      />
-                    </div>
+                  <div className="form-group">
+                    <label htmlFor="setup-institution" className="form-label">
+                      College / Organization
+                    </label>
+                    <input
+                      id="setup-institution"
+                      type="text"
+                      className={`form-input${errors.institution ? ' has-error' : ''}`}
+                      placeholder="e.g. IIT Bombay or Acme Corp"
+                      value={institution}
+                      onChange={(e) => {
+                        setInstitution(e.target.value)
+                        if (errors.institution)
+                          setErrors((prev) => ({ ...prev, institution: '' }))
+                      }}
+                    />
+                    {errors.institution && (
+                      <span className="form-error">{errors.institution}</span>
+                    )}
                   </div>
 
                   <div className="setup-row">
@@ -686,8 +878,16 @@ function ProfileSetup() {
                     error={errors.learnSkills}
                   />
 
-                  <button type="submit" className="auth-submit-btn" disabled={submitting}>
-                    {submitting ? 'Saving Profile...' : 'Save Profile & Skills'}
+                  <button
+                    type="submit"
+                    className="auth-submit-btn"
+                    disabled={submitting || uploadingAvatar}
+                  >
+                    {uploadingAvatar
+                      ? 'Uploading Photo...'
+                      : submitting
+                        ? 'Saving Profile...'
+                        : 'Save Profile & Skills'}
                   </button>
                 </form>
               </>

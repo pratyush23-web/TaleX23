@@ -13,8 +13,9 @@ export class ApiClientError extends Error {
 }
 
 export async function apiRequest(path, { method = 'GET', body, token } = {}) {
+  const isFormData = typeof FormData !== 'undefined' && body instanceof FormData
   const headers = {}
-  if (body !== undefined) {
+  if (body !== undefined && !isFormData) {
     headers['Content-Type'] = 'application/json'
   }
   if (token) {
@@ -24,7 +25,7 @@ export async function apiRequest(path, { method = 'GET', body, token } = {}) {
   const response = await fetch(`${API_BASE_URL}${path}`, {
     method,
     headers,
-    body: body !== undefined ? JSON.stringify(body) : undefined,
+    body: body !== undefined ? (isFormData ? body : JSON.stringify(body)) : undefined,
   })
 
   let payload = null
@@ -82,6 +83,16 @@ export function updateProfileImage(profileImage, token) {
   return apiRequest('/api/users/profile-image', {
     method: 'PATCH',
     body: { profileImage },
+    token,
+  })
+}
+
+export function uploadAvatar(file, token) {
+  const formData = new FormData()
+  formData.append('avatar', file)
+  return apiRequest('/api/upload/avatar', {
+    method: 'POST',
+    body: formData,
     token,
   })
 }
