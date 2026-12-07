@@ -1,74 +1,95 @@
 /* ============================================================
-   TaleX – Design System Variables
+   TaleX – Warm Editorial Design System Variables
+   60% Warm Canvas (#FAF7F2) + White Cards (#FFFFFF)
+   30% Subtle Tint (#F1ECE1), Stone Text & Warm Borders (#E6E0D4)
+   10% Forest Emerald Primary (#114B46) & Warm Amber Accent (#D98A2B)
    ============================================================ */
 
 :root {
-  /* ── Brand Accent Colors ───────────────────────────────── */
-  --blue:         #3B82F6;
-  --blue-dark:    #2563EB;
-  --blue-light:   #EFF6FF;
-  --blue-mid:     #BFDBFE;
+  /* ── Core Editorial Palette ────────────────────────────── */
+  --bg-canvas:           #FAF7F2;
+  --surface-elevated:    #FFFFFF;
+  --brand-primary:       #114B46;
+  --brand-primary-hover: #0B3531;
+  --brand-accent:        #D98A2B;
+  --brand-accent-hover:  #BE7620;
+  --tint-subtle:         #F1ECE1;
 
-  --purple:       #8B5CF6;
-  --purple-dark:  #7C3AED;
-  --purple-light: #F5F3FF;
-  --purple-mid:   #DDD6FE;
+  /* Accessible dark amber for text on light/white/sand surfaces (never #D98A2B text on light) */
+  --amber-text-safe:     #8A4E0B;
 
-  --orange:       #F97316;
-  --orange-dark:  #EA6C10;
-  --orange-light: #FFF7ED;
-  --orange-mid:   #FED7AA;
-
-  --green:        #22C55E;
-  --green-dark:   #16A34A;
-  --green-light:  #F0FDF4;
-  --green-mid:    #BBF7D0;
-
-  --coral:        #F43F5E;
-  --coral-dark:   #E11D48;
-  --coral-light:  #FFF1F2;
-  --coral-mid:    #FECDD3;
-
-  --yellow:       #EAB308;
-  --yellow-dark:  #CA8A04;
-  --yellow-light: #FEFCE8;
-  --yellow-mid:   #FDE68A;
-
-  --indigo:       #6366F1;
-  --indigo-dark:  #4F46E5;
-  --indigo-light: #EEF2FF;
-  --indigo-mid:   #C7D2FE;
-
-  --teal:         #14B8A6;
-  --teal-dark:    #0D9488;
-  --teal-light:   #F0FDFA;
-  --teal-mid:     #99F6E4;
-
-  /* ── Semantic tokens (Light Mode — default) ────────────── */
-  --bg-primary:   #FFFFFF;
-  --bg-secondary: #F8FAFC;
-  --bg-tertiary:  #F1F5F9;
+  /* ── Semantic Tokens (Warm Editorial Light — Default) ──── */
+  --bg-primary:   #FAF7F2;
+  --bg-secondary: #F1ECE1;
+  --bg-tertiary:  #E9E2D4;
   --bg-card:      #FFFFFF;
-  --bg-nav:       rgba(255, 255, 255, 0.92);
+  --bg-nav:       rgba(250, 247, 242, 0.90);
 
-  --text-primary:   #1E293B;
-  --text-secondary: #64748B;
-  --text-muted:     #94A3B8;
-  --text-inverse:   #FFFFFF;
+  --text-primary:   #1C1917;
+  --text-secondary: #57534E;
+  --text-muted:     #6C665E;
+  --text-inverse:   #FAF7F2;
 
-  --border:       #E2E8F0;
-  --border-light: #F1F5F9;
+  --border:       #E6E0D4;
+  --border-light: #EFEAE0;
 
-  --shadow-xs:        0 1px 2px rgba(0,0,0,0.05);
-  --shadow-sm:        0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
-  --shadow-md:        0 4px 16px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
-  --shadow-lg:        0 10px 40px rgba(0,0,0,0.12), 0 4px 8px rgba(0,0,0,0.06);
-  --shadow-card:      0 2px 12px rgba(0,0,0,0.06);
-  --shadow-card-hover:0 8px 32px rgba(0,0,0,0.12);
+  /* ── Compatibility Accent Aliases (Unified Warm System) ── */
+  --purple:       #114B46;
+  --purple-dark:  #0B3531;
+  --purple-light: #F1ECE1;
+  --purple-mid:   #C8D7D4;
+
+  --blue:         #114B46;
+  --blue-dark:    #0B3531;
+  --blue-light:   #F1ECE1;
+  --blue-mid:     #C8D7D4;
+
+  --indigo:       #114B46;
+  --indigo-dark:  #0B3531;
+  --indigo-light: #F1ECE1;
+  --indigo-mid:   #C8D7D4;
+
+  --teal:         #114B46;
+  --teal-dark:    #0B3531;
+  --teal-light:   #EFF6F4;
+  --teal-mid:     #C4DAD6;
+
+  --orange:       #D98A2B;
+  --orange-dark:  #8A4E0B;
+  --orange-light: #FBF1E1;
+  --orange-mid:   #EBD0A5;
+
+  --yellow:       #D98A2B;
+  --yellow-dark:  #8A4E0B;
+  --yellow-light: #FBF1E1;
+  --yellow-mid:   #EBD0A5;
+
+  --green:        #114B46;
+  --green-dark:   #0B3531;
+  --green-light:  #EDF5F3;
+  --green-mid:    #BED6D1;
+
+  --coral:        #B91C1C;
+  --coral-dark:   #991B1B;
+  --coral-light:  #FEF2F2;
+  --coral-mid:    #FECACA;
+
+  /* ── Warm-Tinted Elevation & Focus Rings ───────────────── */
+  --focus-ring:       0 0 0 3px rgba(17, 75, 70, 0.16);
+  --focus-ring-error: 0 0 0 3px rgba(185, 28, 28, 0.14);
+  --backdrop-scrim:   rgba(28, 25, 23, 0.56);
+
+  --shadow-xs:         0 1px 2px rgba(28, 25, 23, 0.04);
+  --shadow-sm:         0 1px 3px rgba(28, 25, 23, 0.05), 0 1px 2px rgba(28, 25, 23, 0.03);
+  --shadow-md:         0 4px 16px rgba(28, 25, 23, 0.06), 0 2px 4px rgba(28, 25, 23, 0.03);
+  --shadow-lg:         0 12px 32px rgba(28, 25, 23, 0.08), 0 4px 8px rgba(28, 25, 23, 0.04);
+  --shadow-card:       0 2px 10px rgba(28, 25, 23, 0.04);
+  --shadow-card-hover: 0 8px 24px rgba(28, 25, 23, 0.06);
 
   /* ── Typography ────────────────────────────────────────── */
-  --font-sans:    'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-display: 'Poppins', var(--font-sans);
+  --font-sans:    'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif:   'Fraunces', Georgia, 'Times New Roman', serif;
 
   --text-xs:   0.75rem;
   --text-sm:   0.875rem;
@@ -101,61 +122,95 @@
   --sp-20: 5rem;
   --sp-24: 6rem;
 
-  /* ── Border Radius ─────────────────────────────────────── */
-  --r-sm:   6px;
-  --r-md:   10px;
-  --r-lg:   16px;
-  --r-xl:   24px;
-  --r-2xl:  32px;
+  /* ── Border Radius (12px–16px Editorial Cards) ─────────── */
+  --r-sm:   8px;
+  --r-md:   12px;
+  --r-lg:   14px;
+  --r-xl:   16px;
+  --r-2xl:  24px;
   --r-full: 9999px;
 
-  /* ── Transitions ───────────────────────────────────────── */
+  /* ── Transitions (Smooth 150ms–200ms ease) ─────────────── */
   --t-fast: 150ms ease;
-  --t-base: 250ms ease;
-  --t-slow: 400ms ease;
+  --t-base: 180ms ease;
+  --t-slow: 280ms ease;
 
   /* ── Layout ────────────────────────────────────────────── */
   --container: 1200px;
   --nav-h:     72px;
 }
 
-/* ── Dark Mode Overrides ───────────────────────────────── */
+/* ── Warm Dark Mode Overrides ──────────────────────────── */
 [data-theme="dark"] {
-  --bg-primary:   #0F172A;
-  --bg-secondary: #1E293B;
-  --bg-tertiary:  #263147;
-  --bg-card:      #1E293B;
-  --bg-nav:       rgba(15, 23, 42, 0.92);
+  --bg-canvas:           #161412;
+  --surface-elevated:    #201D1A;
+  --brand-primary:       #227C74;
+  --brand-primary-hover: #1A625B;
+  --brand-accent:        #D98A2B;
+  --brand-accent-hover:  #BE7620;
+  --tint-subtle:         #292520;
+  --amber-text-safe:     #F0B05A;
 
-  --text-primary:   #F1F5F9;
-  --text-secondary: #94A3B8;
-  --text-muted:     #64748B;
+  --bg-primary:   #161412;
+  --bg-secondary: #201D1A;
+  --bg-tertiary:  #2B2621;
+  --bg-card:      #201D1A;
+  --bg-nav:       rgba(22, 20, 18, 0.90);
 
-  --border:       #334155;
-  --border-light: #263147;
+  --text-primary:   #FAF7F2;
+  --text-secondary: #CFC8BC;
+  --text-muted:     #A69E92;
+  --text-inverse:   #FAF7F2;
 
-  --shadow-xs:         0 1px 2px rgba(0,0,0,0.3);
-  --shadow-sm:         0 1px 3px rgba(0,0,0,0.4), 0 1px 2px rgba(0,0,0,0.3);
-  --shadow-md:         0 4px 16px rgba(0,0,0,0.4);
-  --shadow-lg:         0 10px 40px rgba(0,0,0,0.5);
-  --shadow-card:       0 2px 12px rgba(0,0,0,0.3);
-  --shadow-card-hover: 0 8px 32px rgba(0,0,0,0.5);
+  --border:       #352F29;
+  --border-light: #2A2520;
 
-  /* Muted pastels in dark mode */
-  --blue-light:   rgba(59,  130, 246, 0.12);
-  --blue-mid:     rgba(59,  130, 246, 0.25);
-  --purple-light: rgba(139, 92,  246, 0.12);
-  --purple-mid:   rgba(139, 92,  246, 0.25);
-  --orange-light: rgba(249, 115, 22,  0.12);
-  --orange-mid:   rgba(249, 115, 22,  0.25);
-  --green-light:  rgba(34,  197, 94,  0.12);
-  --green-mid:    rgba(34,  197, 94,  0.25);
-  --coral-light:  rgba(244, 63,  94,  0.12);
-  --coral-mid:    rgba(244, 63,  94,  0.25);
-  --yellow-light: rgba(234, 179, 8,   0.12);
-  --yellow-mid:   rgba(234, 179, 8,   0.25);
-  --indigo-light: rgba(99,  102, 241, 0.12);
-  --indigo-mid:   rgba(99,  102, 241, 0.25);
-  --teal-light:   rgba(20,  184, 166, 0.12);
-  --teal-mid:     rgba(20,  184, 166, 0.25);
+  --purple:       #227C74;
+  --purple-dark:  #2F988E;
+  --purple-light: rgba(34, 124, 116, 0.16);
+  --purple-mid:   rgba(34, 124, 116, 0.34);
+
+  --blue:         #227C74;
+  --blue-dark:    #6EC2B9;
+  --blue-light:   rgba(34, 124, 116, 0.16);
+  --blue-mid:     rgba(34, 124, 116, 0.34);
+
+  --indigo:       #227C74;
+  --indigo-dark:  #6EC2B9;
+  --indigo-light: rgba(34, 124, 116, 0.16);
+  --indigo-mid:   rgba(34, 124, 116, 0.34);
+
+  --teal:         #227C74;
+  --teal-dark:    #6EC2B9;
+  --teal-light:   rgba(34, 124, 116, 0.16);
+  --teal-mid:     rgba(34, 124, 116, 0.34);
+
+  --orange:       #D98A2B;
+  --orange-dark:  #F0B05A;
+  --orange-light: rgba(217, 138, 43, 0.14);
+  --orange-mid:   rgba(217, 138, 43, 0.30);
+
+  --yellow:       #D98A2B;
+  --yellow-dark:  #F0B05A;
+  --yellow-light: rgba(217, 138, 43, 0.14);
+  --yellow-mid:   rgba(217, 138, 43, 0.30);
+
+  --green:        #227C74;
+  --green-dark:   #7ED1C8;
+  --green-light:  rgba(34, 124, 116, 0.16);
+  --green-mid:    rgba(34, 124, 116, 0.34);
+
+  --coral:        #F87171;
+  --coral-dark:   #FCA5A5;
+  --coral-light:  rgba(248, 113, 113, 0.14);
+  --coral-mid:    rgba(248, 113, 113, 0.30);
+
+  --focus-ring:        0 0 0 3px rgba(34, 124, 116, 0.28);
+  --backdrop-scrim:    rgba(10, 9, 8, 0.72);
+  --shadow-xs:         0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-sm:         0 1px 3px rgba(0, 0, 0, 0.32), 0 1px 2px rgba(0, 0, 0, 0.22);
+  --shadow-md:         0 4px 16px rgba(0, 0, 0, 0.36);
+  --shadow-lg:         0 12px 36px rgba(0, 0, 0, 0.48);
+  --shadow-card:       0 2px 10px rgba(0, 0, 0, 0.28);
+  --shadow-card-hover: 0 8px 24px rgba(0, 0, 0, 0.42);
 }

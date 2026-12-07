@@ -99,8 +99,8 @@
 }
 
 .explore-search-input:focus {
-  border-color: var(--purple);
-  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15);
+  border-color: var(--brand-primary);
+  box-shadow: var(--focus-ring);
 }
 
 .explore-clear-input {
@@ -125,19 +125,20 @@
 
 .explore-search-btn {
   padding: var(--sp-4) var(--sp-6);
-  background: linear-gradient(135deg, var(--purple), var(--blue));
-  color: white;
+  background: var(--brand-primary);
+  color: var(--text-inverse);
   font-size: var(--text-base);
   font-weight: var(--fw-semibold);
   border-radius: var(--r-lg);
   white-space: nowrap;
-  box-shadow: 0 4px 14px rgba(139, 92, 246, 0.3);
-  transition: opacity var(--t-fast), transform var(--t-fast);
+  box-shadow: var(--shadow-xs);
+  transition: background var(--t-fast), transform var(--t-fast), box-shadow var(--t-fast);
 }
 
 .explore-search-btn:hover {
-  opacity: 0.92;
+  background: var(--brand-primary-hover);
   transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
 }
 
 /* ── Category Filter Pills ────────────────────────────── */
@@ -192,10 +193,10 @@
 }
 
 .filter-pill.active {
-  background: linear-gradient(135deg, var(--purple), var(--blue));
-  color: white;
+  background: var(--brand-primary);
+  color: var(--text-inverse);
   border-color: transparent;
-  box-shadow: 0 2px 10px rgba(139, 92, 246, 0.3);
+  box-shadow: var(--shadow-xs);
 }
 
 /* ── Results Section ──────────────────────────────────── */
@@ -312,17 +313,17 @@
 
 .reset-empty-btn {
   padding: var(--sp-3) var(--sp-6);
-  background: linear-gradient(135deg, var(--purple), var(--blue));
-  color: white;
+  background: var(--brand-primary);
+  color: var(--text-inverse);
   font-size: var(--text-sm);
   font-weight: var(--fw-semibold);
   border-radius: var(--r-full);
-  box-shadow: 0 4px 14px rgba(139, 92, 246, 0.35);
-  transition: opacity var(--t-fast), transform var(--t-fast);
+  box-shadow: var(--shadow-xs);
+  transition: background var(--t-fast), transform var(--t-fast);
 }
 
 .reset-empty-btn:hover {
-  opacity: 0.92;
+  background: var(--brand-primary-hover);
   transform: translateY(-1px);
 }
 

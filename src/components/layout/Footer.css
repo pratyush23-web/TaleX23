@@ -3,7 +3,7 @@
    ============================================================ */
 
 .footer {
-  background: var(--bg-secondary);
+  background: var(--tint-subtle);
   border-top: 1px solid var(--border);
   padding-top: var(--sp-16);
   transition: background var(--t-base), border-color var(--t-base);

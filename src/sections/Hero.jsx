@@ -41,7 +41,7 @@ function Hero() {
           {/* Badge */}
           <div className="hero-badge">
             <span className="badge-dot" aria-hidden="true" />
-            🔄 Skill Exchange Platform
+            Peer-to-Peer Skill Exchange
           </div>
 
           {/* Headline */}
@@ -93,9 +93,6 @@ function Hero() {
             </div>
           </div>
         </div>
-
-        {/* ── Right: reserved empty space for future visual ── */}
-        <div className="hero-visual" aria-hidden="true" />
       </div>
     </section>
   )

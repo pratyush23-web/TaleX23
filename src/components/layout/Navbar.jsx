@@ -133,7 +133,7 @@ function Navbar() {
   const displayName = user?.name || user?.username || 'TaleX User'
   const displaySub = user?.username ? `@${user.username}` : user?.email || ''
   const initials = getUserInitials(user)
-  const avatarBg = user?.gradient || 'linear-gradient(135deg, var(--purple), var(--blue))'
+  const avatarBg = user?.gradient || 'var(--brand-primary)'
   const showAvatarImage = Boolean(user?.profileImage && failedImageUrl !== user.profileImage)
 
   return (
@@ -148,17 +148,20 @@ function Navbar() {
 
         {/* Desktop nav links */}
         <ul className="nav-links">
-          {navLinks.map(({ label, href }) => (
-            <li key={label}>
-              <a
-                href={href}
-                className="nav-link"
-                onClick={(e) => handleNavClick(e, label)}
-              >
-                {label}
-              </a>
-            </li>
-          ))}
+          {navLinks.map(({ label, href }) => {
+            const isActive = pathname === `/${label.toLowerCase()}`
+            return (
+              <li key={label}>
+                <a
+                  href={href}
+                  className={`nav-link${isActive ? ' active' : ''}`}
+                  onClick={(e) => handleNavClick(e, label)}
+                >
+                  {label}
+                </a>
+              </li>
+            )
+          })}
         </ul>
 
         {/* Desktop right actions */}
@@ -312,11 +315,20 @@ function Navbar() {
       {/* Mobile menu */}
       <div className={`mobile-menu${menuOpen ? ' open' : ''}`}>
         <ul>
-          {navLinks.map(({ label, href }) => (
-            <li key={label}>
-              <a href={href} onClick={(e) => handleNavClick(e, label)}>{label}</a>
-            </li>
-          ))}
+          {navLinks.map(({ label, href }) => {
+            const isActive = pathname === `/${label.toLowerCase()}`
+            return (
+              <li key={label}>
+                <a
+                  href={href}
+                  className={isActive ? 'active' : undefined}
+                  onClick={(e) => handleNavClick(e, label)}
+                >
+                  {label}
+                </a>
+              </li>
+            )
+          })}
         </ul>
         <div className="mobile-divider" />
         <div className="mobile-bottom">

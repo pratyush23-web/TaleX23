@@ -82,7 +82,7 @@
   font-size: var(--text-3xl);
   font-weight: var(--fw-extrabold);
   flex-shrink: 0;
-  box-shadow: 0 6px 20px rgba(139, 92, 246, 0.3);
+  box-shadow: var(--shadow-md);
 }
 
 .profile-info {
@@ -163,20 +163,20 @@
 
 .profile-request-btn {
   padding: var(--sp-4) var(--sp-6);
-  background: linear-gradient(135deg, var(--purple), var(--blue));
-  color: white;
+  background: var(--brand-primary);
+  color: var(--text-inverse);
   font-size: var(--text-base);
   font-weight: var(--fw-semibold);
   border-radius: var(--r-full);
   white-space: nowrap;
-  box-shadow: 0 4px 16px rgba(139, 92, 246, 0.35);
-  transition: opacity var(--t-fast), transform var(--t-fast), box-shadow var(--t-fast);
+  box-shadow: var(--shadow-sm);
+  transition: background var(--t-fast), transform var(--t-fast), box-shadow var(--t-fast);
 }
 
 .profile-request-btn:hover {
-  opacity: 0.92;
+  background: var(--brand-primary-hover);
   transform: translateY(-1px);
-  box-shadow: 0 6px 22px rgba(139, 92, 246, 0.45);
+  box-shadow: var(--shadow-md);
 }
 
 .profile-paid-btn {
@@ -406,8 +406,8 @@
   padding: var(--sp-3) var(--sp-4);
   font-size: var(--text-sm);
   color: var(--text-primary);
-  background: var(--bg-secondary);
-  border: 1.5px solid var(--border);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
   border-radius: var(--r-md);
   transition: border-color var(--t-fast), box-shadow var(--t-fast);
 }
@@ -415,8 +415,8 @@
 .exchange-select:focus,
 .exchange-input:focus,
 .exchange-textarea:focus {
-  border-color: var(--purple);
-  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.14);
+  border-color: var(--brand-primary);
+  box-shadow: var(--focus-ring);
 }
 
 .exchange-textarea {
@@ -448,11 +448,17 @@
 .exchange-submit-btn {
   padding: var(--sp-3) var(--sp-6);
   border-radius: var(--r-full);
-  background: linear-gradient(135deg, var(--purple), var(--blue));
-  color: white;
+  background: var(--brand-primary);
+  color: var(--text-inverse);
   font-size: var(--text-sm);
   font-weight: var(--fw-semibold);
-  box-shadow: 0 4px 14px rgba(139, 92, 246, 0.3);
+  box-shadow: var(--shadow-xs);
+  transition: background var(--t-fast), transform var(--t-fast);
+}
+
+.exchange-submit-btn:hover {
+  background: var(--brand-primary-hover);
+  transform: translateY(-1px);
 }
 
 /* ── Profile Detail Grid ───────────────────────────────── */

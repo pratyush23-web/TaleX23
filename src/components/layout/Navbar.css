@@ -26,26 +26,33 @@
 
 /* ── Logo ──────────────────────────────────────────────── */
 .nav-logo {
-  font-family: var(--font-display);
-  font-size: 1.6rem;
-  font-weight: var(--fw-extrabold);
-  letter-spacing: -0.5px;
+  font-family: var(--font-serif);
+  font-size: 1.65rem;
+  font-weight: var(--fw-bold);
+  letter-spacing: -0.4px;
   flex-shrink: 0;
   line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
 }
 
 .logo-tale {
-  background: linear-gradient(135deg, var(--purple), var(--blue));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: var(--brand-primary);
 }
 
 .logo-x {
-  background: linear-gradient(135deg, var(--orange), var(--coral));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 7px;
+  border-radius: 7px;
+  background: var(--brand-accent);
+  color: #1C1917;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: var(--fw-extrabold);
+  line-height: 1.1;
 }
 
 /* ── Desktop nav links ─────────────────────────────────── */
@@ -67,7 +74,13 @@
 
 .nav-link:hover {
   color: var(--text-primary);
-  background: var(--bg-secondary);
+  background: var(--tint-subtle);
+}
+
+.nav-link.active {
+  color: var(--brand-primary);
+  background: var(--tint-subtle);
+  font-weight: var(--fw-semibold);
 }
 
 /* ── Desktop actions ───────────────────────────────────── */
@@ -111,20 +124,20 @@
 
 .btn-primary-nav {
   padding: var(--sp-2) var(--sp-5);
-  background: linear-gradient(135deg, var(--purple), var(--blue));
-  color: white;
+  background: var(--brand-primary);
+  color: var(--text-inverse);
   font-size: var(--text-sm);
   font-weight: var(--fw-semibold);
   border-radius: var(--r-full);
   white-space: nowrap;
-  box-shadow: 0 2px 8px rgba(139,92,246,0.3);
-  transition: opacity var(--t-fast), transform var(--t-fast), box-shadow var(--t-fast);
+  box-shadow: var(--shadow-xs);
+  transition: background var(--t-fast), transform var(--t-fast), box-shadow var(--t-fast);
 }
 
 .btn-primary-nav:hover {
-  opacity: 0.9;
+  background: var(--brand-primary-hover);
   transform: translateY(-1px);
-  box-shadow: 0 4px 16px rgba(139,92,246,0.4);
+  box-shadow: var(--shadow-sm);
 }
 
 /* ── Authenticated Profile Avatar & Dropdown ─────────────── */
@@ -154,8 +167,8 @@
 .nav-avatar-btn:hover,
 .nav-avatar-btn.open {
   transform: translateY(-1px);
-  border-color: var(--purple);
-  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+  border-color: var(--brand-primary);
+  box-shadow: var(--focus-ring);
 }
 
 .nav-avatar-img {
@@ -324,9 +337,10 @@
   transition: background var(--t-fast), color var(--t-fast);
 }
 
-.mobile-menu ul a:hover {
-  background: var(--bg-secondary);
-  color: var(--text-primary);
+.mobile-menu ul a:hover,
+.mobile-menu ul a.active {
+  background: var(--tint-subtle);
+  color: var(--brand-primary);
 }
 
 .mobile-divider {
@@ -386,13 +400,13 @@
 }
 
 .mobile-btn-primary {
-  background: linear-gradient(135deg, var(--purple), var(--blue));
-  color: white;
-  box-shadow: 0 2px 8px rgba(139,92,246,0.3);
+  background: var(--brand-primary);
+  color: var(--text-inverse);
+  box-shadow: var(--shadow-xs);
 }
 
 .mobile-btn-primary:hover {
-  opacity: 0.9;
+  background: var(--brand-primary-hover);
 }
 
 .mobile-user-panel {

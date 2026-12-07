@@ -24,17 +24,20 @@
 .see-all-btn {
   display: inline-block;
   padding: var(--sp-4) var(--sp-8);
-  border: 2px solid var(--purple);
-  color: var(--purple);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
   font-size: var(--text-base);
   font-weight: var(--fw-semibold);
   border-radius: var(--r-full);
-  transition: background var(--t-fast), color var(--t-fast), transform var(--t-fast);
+  box-shadow: var(--shadow-xs);
+  transition: background var(--t-fast), color var(--t-fast), border-color var(--t-fast), transform var(--t-fast);
 }
 
 .see-all-btn:hover {
-  background: var(--purple);
-  color: white;
+  background: var(--brand-primary);
+  border-color: var(--brand-primary);
+  color: var(--text-inverse);
   transform: translateY(-2px);
 }
 

@@ -16,21 +16,25 @@
 
 .section-eyebrow {
   display: inline-block;
-  font-size: var(--text-sm);
-  font-weight: var(--fw-semibold);
-  color: var(--purple);
+  padding: 4px var(--sp-3);
+  border-radius: var(--r-full);
+  background: var(--tint-subtle);
+  border: 1px solid var(--border);
+  font-size: var(--text-xs);
+  font-weight: var(--fw-bold);
+  color: var(--brand-primary);
   text-transform: uppercase;
-  letter-spacing: 1px;
+  letter-spacing: 0.9px;
   margin-bottom: var(--sp-3);
 }
 
 .section-title {
-  font-family: var(--font-display);
+  font-family: var(--font-serif);
   font-size: var(--text-4xl);
-  font-weight: var(--fw-extrabold);
+  font-weight: var(--fw-bold);
   color: var(--text-primary);
   margin-bottom: var(--sp-4);
-  letter-spacing: -0.5px;
+  letter-spacing: -0.4px;
   line-height: 1.15;
 }
 

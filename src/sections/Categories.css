@@ -4,7 +4,7 @@
 
 .categories-section {
   padding: var(--sp-20) var(--sp-6);
-  background: var(--bg-secondary);
+  background: var(--bg-canvas);
   transition: background var(--t-base);
 }
 
@@ -23,7 +23,8 @@
   gap: var(--sp-2);
   padding: var(--sp-6);
   border-radius: var(--r-xl);
-  border: 1.5px solid transparent;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
   cursor: pointer;
   text-align: left;
   position: relative;
@@ -32,34 +33,46 @@
   transition:
     transform     var(--t-base),
     box-shadow    var(--t-base),
-    border-color  var(--t-base);
+    border-color  var(--t-base),
+    background    var(--t-base);
 }
 
 .cat-card:hover {
-  transform: translateY(-5px);
+  transform: translateY(-3px);
   box-shadow: var(--shadow-card-hover);
+  border-color: var(--brand-primary);
 }
 
 .cat-card:focus-visible {
-  outline: 2px solid var(--purple);
+  outline: 2px solid var(--brand-primary);
   outline-offset: 3px;
 }
 
-/* ── Color variants ────────────────────────────────────── */
-.cat-blue   { background: var(--blue-light);   border-color: var(--blue-mid);   }
-.cat-purple { background: var(--purple-light); border-color: var(--purple-mid); }
-.cat-orange { background: var(--orange-light); border-color: var(--orange-mid); }
-.cat-green  { background: var(--green-light);  border-color: var(--green-mid);  }
-.cat-coral  { background: var(--coral-light);  border-color: var(--coral-mid);  }
-.cat-yellow { background: var(--yellow-light); border-color: var(--yellow-mid); }
-.cat-indigo { background: var(--indigo-light); border-color: var(--indigo-mid); }
-.cat-teal   { background: var(--teal-light);   border-color: var(--teal-mid);   }
+/* ── Unified Warm Editorial Card Variants ──────────────── */
+.cat-blue,
+.cat-purple,
+.cat-orange,
+.cat-green,
+.cat-coral,
+.cat-yellow,
+.cat-indigo,
+.cat-teal {
+  background: var(--bg-card);
+  border-color: var(--border);
+}
 
 /* ── Card content ──────────────────────────────────────── */
 .cat-emoji {
-  font-size: 2.2rem;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-md);
+  background: var(--tint-subtle);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.45rem;
   line-height: 1;
-  margin-bottom: var(--sp-1);
+  margin-bottom: var(--sp-2);
 }
 
 .cat-name {

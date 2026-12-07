@@ -105,9 +105,9 @@
 }
 
 .sidebar-nav-btn.active {
-  background: linear-gradient(135deg, var(--purple), var(--blue));
-  color: white;
-  box-shadow: 0 4px 12px rgba(139, 92, 246, 0.28);
+  background: var(--brand-primary);
+  color: var(--text-inverse);
+  box-shadow: var(--shadow-xs);
 }
 
 .sidebar-nav-left {
@@ -215,7 +215,7 @@
   font-size: var(--text-2xl);
   font-weight: var(--fw-extrabold);
   flex-shrink: 0;
-  box-shadow: 0 4px 14px rgba(139, 92, 246, 0.3);
+  box-shadow: var(--shadow-md);
 }
 
 .welcome-info {
@@ -255,18 +255,18 @@
 
 .dash-btn-primary {
   padding: var(--sp-3) var(--sp-5);
-  background: linear-gradient(135deg, var(--purple), var(--blue));
-  color: white;
+  background: var(--brand-primary);
+  color: var(--text-inverse);
   font-size: var(--text-sm);
   font-weight: var(--fw-semibold);
   border-radius: var(--r-full);
   white-space: nowrap;
-  box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
-  transition: opacity var(--t-fast), transform var(--t-fast);
+  box-shadow: var(--shadow-xs);
+  transition: background var(--t-fast), transform var(--t-fast);
 }
 
 .dash-btn-primary:hover {
-  opacity: 0.92;
+  background: var(--brand-primary-hover);
   transform: translateY(-1px);
 }
 
@@ -440,10 +440,10 @@
   transition: width var(--t-base);
 }
 
-.fill-orange { background: linear-gradient(90deg, var(--orange), var(--yellow)); }
-.fill-green  { background: linear-gradient(90deg, var(--green), var(--teal));   }
-.fill-purple { background: linear-gradient(90deg, var(--purple), var(--blue));  }
-.fill-blue   { background: linear-gradient(90deg, var(--blue), var(--indigo));  }
+.fill-orange { background: var(--brand-accent); }
+.fill-green  { background: var(--brand-primary); }
+.fill-purple { background: var(--brand-primary); }
+.fill-blue   { background: var(--brand-primary); }
 
 .progress-item-bottom {
   display: flex;
@@ -558,10 +558,15 @@
 .mini-btn-primary {
   padding: 6px var(--sp-3);
   border-radius: var(--r-md);
-  background: linear-gradient(135deg, var(--purple), var(--blue));
-  color: white;
+  background: var(--brand-primary);
+  color: var(--text-inverse);
   font-size: var(--text-xs);
   font-weight: var(--fw-semibold);
+  transition: background var(--t-fast);
+}
+
+.mini-btn-primary:hover {
+  background: var(--brand-primary-hover);
 }
 
 .mini-btn-outline {
@@ -719,11 +724,16 @@
 .match-swap-btn {
   padding: var(--sp-2) var(--sp-4);
   border-radius: var(--r-full);
-  background: linear-gradient(135deg, var(--purple), var(--blue));
-  color: white;
+  background: var(--brand-primary);
+  color: var(--text-inverse);
   font-size: var(--text-xs);
   font-weight: var(--fw-semibold);
   white-space: nowrap;
+  transition: background var(--t-fast);
+}
+
+.match-swap-btn:hover:not(:disabled) {
+  background: var(--brand-primary-hover);
 }
 
 .match-swap-btn.sent {
@@ -808,8 +818,8 @@
 }
 
 .dash-filter-tab.active {
-  background: linear-gradient(135deg, var(--purple), var(--blue));
-  color: white;
+  background: var(--brand-primary);
+  color: var(--text-inverse);
   border-color: transparent;
 }
 
@@ -919,8 +929,8 @@
 
 .chat-bubble.me {
   align-self: flex-end;
-  background: linear-gradient(135deg, var(--purple), var(--blue));
-  color: white;
+  background: var(--brand-primary);
+  color: var(--text-inverse);
 }
 
 .chat-time {

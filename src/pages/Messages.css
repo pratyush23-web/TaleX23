@@ -93,8 +93,8 @@
   width: 100%;
   padding: var(--sp-2) var(--sp-4) var(--sp-2) 2.25rem;
   border-radius: var(--r-full);
-  background: var(--bg-secondary);
-  border: 1.5px solid var(--border);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
   color: var(--text-primary);
   font-size: var(--text-sm);
   transition: border-color var(--t-fast), box-shadow var(--t-fast);
@@ -105,8 +105,8 @@
 }
 
 .chat-search-input:focus {
-  border-color: var(--purple);
-  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.14);
+  border-color: var(--brand-primary);
+  box-shadow: var(--focus-ring);
 }
 
 .chat-threads-scroll {
@@ -212,8 +212,8 @@
   height: 20px;
   padding: 0 6px;
   border-radius: var(--r-full);
-  background: linear-gradient(135deg, var(--coral), var(--orange));
-  color: white;
+  background: var(--brand-accent);
+  color: #1C1917;
   font-size: 11px;
   font-weight: var(--fw-bold);
   display: inline-flex;
@@ -227,7 +227,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--green);
+  background: #16A34A;
   margin-left: 6px;
 }
 
@@ -413,8 +413,8 @@
 }
 
 .chat-msg-row.me .msg-bubble {
-  background: linear-gradient(135deg, var(--purple), var(--blue));
-  color: white;
+  background: var(--brand-primary);
+  color: var(--text-inverse);
   border-bottom-right-radius: var(--r-sm);
 }
 
@@ -446,8 +446,8 @@
   flex: 1;
   padding: var(--sp-3) var(--sp-4);
   border-radius: var(--r-full);
-  background: var(--bg-secondary);
-  border: 1.5px solid var(--border);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
   color: var(--text-primary);
   font-size: var(--text-sm);
   transition: border-color var(--t-fast), box-shadow var(--t-fast);
@@ -458,24 +458,24 @@
 }
 
 .chat-compose-input:focus {
-  border-color: var(--purple);
-  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.14);
+  border-color: var(--brand-primary);
+  box-shadow: var(--focus-ring);
 }
 
 .chat-send-btn {
   padding: var(--sp-3) var(--sp-6);
   border-radius: var(--r-full);
-  background: linear-gradient(135deg, var(--purple), var(--blue));
-  color: white;
+  background: var(--brand-primary);
+  color: var(--text-inverse);
   font-size: var(--text-sm);
   font-weight: var(--fw-semibold);
   white-space: nowrap;
-  box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
-  transition: opacity var(--t-fast), transform var(--t-fast);
+  box-shadow: var(--shadow-xs);
+  transition: background var(--t-fast), transform var(--t-fast);
 }
 
 .chat-send-btn:hover:not(:disabled) {
-  opacity: 0.92;
+  background: var(--brand-primary-hover);
   transform: translateY(-1px);
 }
 

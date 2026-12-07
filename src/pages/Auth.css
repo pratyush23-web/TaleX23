@@ -17,10 +17,7 @@
   align-items: center;
   justify-content: center;
   padding: var(--sp-12) var(--sp-6) var(--sp-16);
-  background:
-    radial-gradient(circle at 12% 18%, var(--purple-light) 0%, transparent 42%),
-    radial-gradient(circle at 88% 82%, var(--blue-light) 0%, transparent 42%),
-    var(--bg-secondary);
+  background: var(--bg-canvas);
   transition: background var(--t-base);
 }
 
@@ -127,8 +124,8 @@
   padding: var(--sp-3) var(--sp-4);
   font-size: var(--text-base);
   color: var(--text-primary);
-  background: var(--bg-secondary);
-  border: 1.5px solid var(--border);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
   border-radius: var(--r-md);
   transition: border-color var(--t-fast), box-shadow var(--t-fast), background var(--t-base);
 }
@@ -142,9 +139,9 @@
 }
 
 .form-input:focus {
-  border-color: var(--purple);
+  border-color: var(--brand-primary);
   background: var(--bg-card);
-  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15);
+  box-shadow: var(--focus-ring);
 }
 
 .form-input.has-error {
@@ -152,7 +149,7 @@
 }
 
 .form-input.has-error:focus {
-  box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.15);
+  box-shadow: var(--focus-ring-error);
 }
 
 .password-toggle {
@@ -183,24 +180,24 @@
 .auth-submit-btn {
   width: 100%;
   padding: var(--sp-4);
-  background: linear-gradient(135deg, var(--purple), var(--blue));
-  color: white;
+  background: var(--brand-primary);
+  color: var(--text-inverse);
   font-size: var(--text-base);
   font-weight: var(--fw-semibold);
   border-radius: var(--r-lg);
-  box-shadow: 0 4px 14px rgba(139, 92, 246, 0.35);
-  transition: opacity var(--t-fast), transform var(--t-fast), box-shadow var(--t-fast);
+  box-shadow: var(--shadow-sm);
+  transition: background var(--t-fast), transform var(--t-fast), box-shadow var(--t-fast);
   margin-top: var(--sp-1);
 }
 
 .auth-submit-btn:hover {
-  opacity: 0.92;
+  background: var(--brand-primary-hover);
   transform: translateY(-1px);
-  box-shadow: 0 6px 20px rgba(139, 92, 246, 0.45);
+  box-shadow: var(--shadow-md);
 }
 
 .auth-submit-btn:focus-visible {
-  outline: 2px solid var(--purple);
+  outline: 2px solid var(--brand-primary);
   outline-offset: 3px;
 }
 
