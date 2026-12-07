@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { StarRating } from '../components/common/TeacherCard.jsx'
+import UserAvatar from '../components/common/UserAvatar.jsx'
 import Footer from '../components/layout/Footer.jsx'
 import Navbar from '../components/layout/Navbar.jsx'
 import { useNavigation } from '../context/NavigationContext.jsx'
@@ -260,12 +261,7 @@ function Connections() {
                             className="conn-user-btn"
                             onClick={() => setSelectedProfile(p)}
                           >
-                            <div
-                              className="conn-avatar"
-                              style={{ background: p.gradient }}
-                            >
-                              {p.initials}
-                            </div>
+                            <UserAvatar user={p} className="conn-avatar" />
                             <div>
                               <div className="conn-name-row">
                                 <span className="conn-name">{p.name || p.username}</span>
@@ -376,12 +372,7 @@ function Connections() {
                             className="conn-user-btn"
                             onClick={() => setSelectedProfile(p)}
                           >
-                            <div
-                              className="conn-avatar"
-                              style={{ background: p.gradient }}
-                            >
-                              {p.initials}
-                            </div>
+                            <UserAvatar user={p} className="conn-avatar" />
                             <div>
                               <div className="conn-name-row">
                                 <span className="conn-name">{p.name || p.username}</span>
@@ -480,12 +471,7 @@ function Connections() {
                             className="conn-user-btn"
                             onClick={() => setSelectedProfile(p)}
                           >
-                            <div
-                              className="conn-avatar"
-                              style={{ background: p.gradient }}
-                            >
-                              {p.initials}
-                            </div>
+                            <UserAvatar user={p} className="conn-avatar" />
                             <div>
                               <div className="conn-name-row">
                                 <span className="conn-name">{p.name || p.username}</span>
@@ -589,12 +575,7 @@ function Connections() {
           <div className="modal-card" onClick={(e) => e.stopPropagation()}>
             <div className="modal-head">
               <div className="conn-user-btn">
-                <div
-                  className="conn-avatar"
-                  style={{ background: selectedProfile.gradient }}
-                >
-                  {selectedProfile.initials}
-                </div>
+                <UserAvatar user={selectedProfile} className="conn-avatar" />
                 <div>
                   <div className="conn-name-row">
                     <span className="conn-name">{selectedProfile.name}</span>

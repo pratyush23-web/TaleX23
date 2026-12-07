@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import UserAvatar from '../components/common/UserAvatar.jsx'
 import Footer from '../components/layout/Footer.jsx'
 import Navbar from '../components/layout/Navbar.jsx'
 import { useNavigation } from '../context/NavigationContext.jsx'
@@ -220,8 +221,6 @@ function Dashboard() {
   }
 
   const displayName = user?.name || user?.username || 'TaleX Member'
-  const initials = user?.initials || displayName.slice(0, 2).toUpperCase()
-  const gradient = user?.gradient || 'linear-gradient(135deg, #8B5CF6, #3B82F6)'
 
   return (
     <div className="dashboard-page">
@@ -231,9 +230,7 @@ function Dashboard() {
         {/* Sidebar Navigation */}
         <aside className="dash-sidebar" aria-label="Dashboard navigation">
           <div className="sidebar-profile-mini">
-            <div className="sidebar-avatar" style={{ background: gradient }}>
-              {initials}
-            </div>
+            <UserAvatar user={user} className="sidebar-avatar" />
             <div className="sidebar-user-info">
               <div className="sidebar-user-name">{displayName}</div>
               <div className="sidebar-user-handle">
@@ -450,12 +447,7 @@ function Dashboard() {
                       upcomingSessions.map((sess) => (
                         <div key={sess.id} className="session-item">
                           <div className="session-left">
-                            <div
-                              className="session-avatar"
-                              style={{ background: sess.partner?.gradient }}
-                            >
-                              {sess.partner?.initials || 'TX'}
-                            </div>
+                            <UserAvatar user={sess.partner} className="session-avatar" />
                             <div className="session-info">
                               <div className="session-title">
                                 {sess.skillEmoji || '📅'} {sess.skill}
@@ -527,12 +519,7 @@ function Dashboard() {
                         <div key={req.id} className="request-item">
                           <div className="request-top">
                             <div className="request-user">
-                              <div
-                                className="session-avatar"
-                                style={{ background: req.partner?.gradient }}
-                              >
-                                {req.partner?.initials || 'TX'}
-                              </div>
+                              <UserAvatar user={req.partner} className="session-avatar" />
                               <div>
                                 <div className="request-name">
                                   {req.partner?.name || req.partner?.username}
@@ -603,12 +590,7 @@ function Dashboard() {
                         return (
                           <div key={partnerId} className="match-item">
                             <div className="session-left">
-                              <div
-                                className="session-avatar"
-                                style={{ background: partner.gradient }}
-                              >
-                                {partner.initials}
-                              </div>
+                              <UserAvatar user={partner} className="session-avatar" />
                               <div className="session-info">
                                 <div className="session-title">
                                   {partner.name || partner.username}
@@ -774,12 +756,7 @@ function Dashboard() {
                   filteredSessions.map((sess) => (
                     <div key={sess.id} className="session-item">
                       <div className="session-left">
-                        <div
-                          className="session-avatar"
-                          style={{ background: sess.partner?.gradient }}
-                        >
-                          {sess.partner?.initials || 'TX'}
-                        </div>
+                        <UserAvatar user={sess.partner} className="session-avatar" />
                         <div className="session-info">
                           <div className="session-title">
                             {sess.skillEmoji || '📅'} {sess.skill}
@@ -844,12 +821,7 @@ function Dashboard() {
                   threads.map((t) => (
                     <div key={t.id} className="session-item">
                       <div className="session-left">
-                        <div
-                          className="session-avatar"
-                          style={{ background: t.partner?.gradient }}
-                        >
-                          {t.partner?.initials || 'TX'}
-                        </div>
+                        <UserAvatar user={t.partner} className="session-avatar" />
                         <div className="session-info">
                           <div className="session-title">
                             {t.partner?.name || t.partner?.username}

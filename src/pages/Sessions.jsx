@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import UserAvatar from '../components/common/UserAvatar.jsx'
 import Footer from '../components/layout/Footer.jsx'
 import Navbar from '../components/layout/Navbar.jsx'
 import { useNavigation } from '../context/NavigationContext.jsx'
@@ -656,12 +657,7 @@ function Sessions() {
                 <article key={sess.id} className="session-card">
                   <div className="session-card-top">
                     <div className="session-partner-info">
-                      <div
-                        className="session-card-avatar"
-                        style={{ background: p.gradient }}
-                      >
-                        {p.initials || 'TX'}
-                      </div>
+                      <UserAvatar user={p} className="session-card-avatar" />
                       <div>
                         <div className="session-partner-name">{p.name || p.username}</div>
                         <div className="session-partner-inst">

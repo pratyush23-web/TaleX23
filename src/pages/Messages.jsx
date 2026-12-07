@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import UserAvatar from '../components/common/UserAvatar.jsx'
 import Footer from '../components/layout/Footer.jsx'
 import Navbar from '../components/layout/Navbar.jsx'
 import { useNavigation } from '../context/NavigationContext.jsx'
@@ -447,9 +448,7 @@ function Messages() {
                       className={`chat-thread-item${isActive ? ' active' : ''}`}
                       onClick={() => setSelectedId(thread.id)}
                     >
-                      <div className="chat-avatar" style={{ background: p.gradient }}>
-                        {p.initials}
-                      </div>
+                      <UserAvatar user={p} className="chat-avatar" />
 
                       <div className="chat-thread-meta">
                         <div className="chat-thread-top">
@@ -512,12 +511,7 @@ function Messages() {
                     >
                       ← Back
                     </button>
-                    <div
-                      className="chat-avatar"
-                      style={{ background: activeThread.partner?.gradient }}
-                    >
-                      {activeThread.partner?.initials}
-                    </div>
+                    <UserAvatar user={activeThread.partner} className="chat-avatar" />
                     <div>
                       <div className="chat-header-name">
                         {activeThread.partner?.name || activeThread.partner?.username}
