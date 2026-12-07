@@ -37,7 +37,7 @@ function Explore() {
   const { searchParams, navigate } = useNavigation()
   const { user, token, isAuthenticated } = useAuth()
 
-  const query = searchParams.get('q') || ''
+  const query = searchParams.get('q') || searchParams.get('search') || ''
   const selectedCategory = searchParams.get('category') || 'All'
 
   const [viewMode, setViewMode] = useState(() => (isAuthenticated ? 'matches' : 'all'))
