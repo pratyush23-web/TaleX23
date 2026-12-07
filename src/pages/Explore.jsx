@@ -271,19 +271,10 @@ function Explore() {
                     🌐 All Peers
                   </button>
                 </div>
-
-                <input
-                  type="text"
-                  className="explore-location-input"
-                  placeholder="Optional city preference (e.g. Mumbai)"
-                  value={locationPref}
-                  onChange={(e) => setLocationPref(e.target.value)}
-                  aria-label="Filter by location preference"
-                />
               </div>
             )}
 
-            {/* Search bar */}
+            {/* Search bar + Optional city filter */}
             <form className="explore-search-form" onSubmit={handleSearchSubmit} role="search">
               <div className="explore-search-wrap">
                 <SearchIcon />
@@ -306,6 +297,33 @@ function Explore() {
                   </button>
                 )}
               </div>
+
+              {isAuthenticated && (
+                <div className="explore-location-wrap">
+                  <span className="explore-location-pin" aria-hidden="true">
+                    📍
+                  </span>
+                  <input
+                    type="text"
+                    className="explore-location-input"
+                    placeholder="City (optional)"
+                    value={locationPref}
+                    onChange={(e) => setLocationPref(e.target.value)}
+                    aria-label="Filter by city preference"
+                  />
+                  {locationPref && (
+                    <button
+                      type="button"
+                      className="explore-clear-input"
+                      onClick={() => setLocationPref('')}
+                      aria-label="Clear city preference"
+                    >
+                      ✕
+                    </button>
+                  )}
+                </div>
+              )}
+
               <button type="submit" className="explore-search-btn">
                 Search
               </button>
