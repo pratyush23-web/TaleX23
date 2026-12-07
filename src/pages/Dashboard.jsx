@@ -287,9 +287,7 @@ function Dashboard() {
           {/* Welcome Section */}
           <section className="welcome-card" aria-label="User welcome">
             <div className="welcome-left">
-              <div className="welcome-avatar" style={{ background: gradient }}>
-                {initials}
-              </div>
+              <UserAvatar user={user} className="welcome-avatar" />
               <div className="welcome-info">
                 <span className="welcome-eyebrow">
                   ⭐ {user?.rating?.average ? `${user.rating.average} Avg Rating` : 'Ready to Swap Skills'}
